@@ -1,0 +1,281 @@
+import { promises as fs } from "fs";
+import path from "path";
+import dbConnect, { hasMongoUri } from "./mongodb";
+import Student from "./models/Student";
+import type { StudentStatus } from "./models/Student";
+
+export type { StudentStatus };
+
+export interface StudentInput {
+  name: string;
+  phone: string;
+  class: string;
+  degree: string;
+  status: StudentStatus;
+  addedByLeader: string;
+}
+
+export interface StudentRecord extends StudentInput {
+  id: string;
+  createdAt: string;
+}
+
+/** Raised when the phone number is already registered (mirrors Mongo's 11000). */
+export class DuplicatePhoneError extends Error {
+  code = 11000;
+
+  constructor(message = "This phone number is already registered by another leader!") {
+    super(message);
+    this.name = "DuplicatePhoneError";
+  }
+}
+
+export class ValidationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ValidationError";
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Local development fallback                                                */
+/*                                                                            */
+/*  The Mongoose model above is the production path. When MONGODB_URI is not  */
+/*  set (fresh clone, UI work, CI) the app keeps working against a JSON file  */
+/*  so the drawer and the duplicate-phone guard can still be exercised.       */
+/* -------------------------------------------------------------------------- */
+
+const FALLBACK_FILE = path.join(process.cwd(), ".data", "students.json");
+
+interface FallbackRecord extends StudentInput {
+  _id: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+async function readFallback(): Promise<FallbackRecord[]> {
+  try {
+    const raw = await fs.readFile(FALLBACK_FILE, "utf8");
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+async function writeFallback(records: FallbackRecord[]) {
+  await fs.mkdir(path.dirname(FALLBACK_FILE), { recursive: true });
+  await fs.writeFile(FALLBACK_FILE, JSON.stringify(records, null, 2), "utf8");
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Helpers                                                                   */
+/* -------------------------------------------------------------------------- */
+
+export function normalizePhone(value: string): string {
+  const digits = String(value ?? "").replace(/\D/g, "");
+  // Strip a leading country code / trunk prefix so 09876543210 and +91 98765 43210 match.
+  return digits.length > 10 ? digits.slice(-10) : digits;
+}
+
+function toRecord(doc: any): StudentRecord {
+  return {
+    id: String(doc._id),
+    name: doc.name,
+    phone: doc.phone,
+    class: doc.class,
+    degree: doc.degree,
+    status: doc.status,
+    addedByLeader: doc.addedByLeader,
+    createdAt: new Date(doc.createdAt ?? Date.now()).toISOString(),
+  };
+}
+
+export function validateStudentInput(body: any): StudentInput {
+  const name = String(body?.name ?? "").trim();
+  const phone = normalizePhone(body?.phone);
+  const className = String(body?.class ?? "").trim();
+  const degree = String(body?.degree ?? "").trim();
+  const status = body?.status === "50/50" ? "50/50" : "100%";
+  const addedByLeader = String(body?.addedByLeader ?? "").trim();
+
+  if (!name) throw new ValidationError("Student name is required.");
+  if (!/^\d{10}$/.test(phone))
+    throw new ValidationError("Enter a valid 10-digit phone number.");
+  if (!className) throw new ValidationError("Class is required.");
+  if (!degree) throw new ValidationError("Degree is required.");
+  if (!addedByLeader) throw new ValidationError("Select the leader who is adding this student.");
+
+  return { name, phone, class: className, degree, status, addedByLeader };
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Data access                                                               */
+/* -------------------------------------------------------------------------- */
+
+export async function getStudents(): Promise<StudentRecord[]> {
+  if (!hasMongoUri) {
+    const records = await readFallback();
+    return records
+      .map(toRecord)
+      .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+  }
+
+  await dbConnect();
+  const docs = await Student.find({}).sort({ createdAt: -1 }).lean();
+  return docs.map(toRecord);
+}
+
+export async function createStudent(body: any): Promise<StudentRecord> {
+  const input = validateStudentInput(body);
+
+  if (!hasMongoUri) {
+    const records = await readFallback();
+    if (records.some((r) => normalizePhone(r.phone) === input.phone)) {
+      throw new DuplicatePhoneError();
+    }
+    const now = new Date().toISOString();
+    const record: FallbackRecord = {
+      ...input,
+      _id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`,
+      createdAt: now,
+      updatedAt: now,
+    };
+    await writeFallback([record, ...records]);
+    return toRecord(record);
+  }
+
+  await dbConnect();
+  try {
+    const doc = await Student.create(input);
+    return toRecord(doc.toObject());
+  } catch (error: any) {
+    if (error?.code === 11000) throw new DuplicatePhoneError();
+    throw error;
+  }
+}
+
+/** Update one student. Returns null when the id does not exist. */
+export async function updateStudent(
+  id: string,
+  body: any
+): Promise<StudentRecord | null> {
+  if (!hasMongoUri) {
+    const records = await readFallback();
+    const index = records.findIndex((record) => record._id === id);
+    if (index === -1) return null;
+
+    const input = validateStudentInput({ ...records[index], ...body });
+    if (
+      records.some(
+        (record, i) => i !== index && normalizePhone(record.phone) === input.phone
+      )
+    ) {
+      throw new DuplicatePhoneError(
+        "This phone number is already registered to another student!"
+      );
+    }
+
+    const updated: FallbackRecord = {
+      ...records[index],
+      ...input,
+      updatedAt: new Date().toISOString(),
+    };
+    records[index] = updated;
+    await writeFallback(records);
+    return toRecord(updated);
+  }
+
+  await dbConnect();
+
+  let existing;
+  try {
+    existing = await Student.findById(id);
+  } catch {
+    return null; // malformed ObjectId
+  }
+  if (!existing) return null;
+
+  const input = validateStudentInput({ ...existing.toObject(), ...body });
+
+  const clash = await Student.findOne({
+    phone: input.phone,
+    _id: { $ne: id },
+  }).lean();
+  if (clash) {
+    throw new DuplicatePhoneError(
+      "This phone number is already registered to another student!"
+    );
+  }
+
+  try {
+    const updated = await Student.findByIdAndUpdate(id, input, {
+      new: true,
+      runValidators: true,
+    });
+    return updated ? toRecord(updated.toObject()) : null;
+  } catch (error: any) {
+    if (error?.code === 11000) {
+      throw new DuplicatePhoneError(
+        "This phone number is already registered to another student!"
+      );
+    }
+    throw error;
+  }
+}
+
+/**
+ * Rename the leader on every student record (cascading rename).
+ * Returns how many records changed.
+ */
+export async function renameStudentsLeader(
+  oldName: string,
+  newName: string
+): Promise<number> {
+  if (!hasMongoUri) {
+    const records = await readFallback();
+    let changed = 0;
+    const now = new Date().toISOString();
+    const next = records.map((record) => {
+      if (record.addedByLeader !== oldName) return record;
+      changed += 1;
+      return { ...record, addedByLeader: newName, updatedAt: now };
+    });
+    if (changed) await writeFallback(next);
+    return changed;
+  }
+
+  await dbConnect();
+  const result = await Student.updateMany(
+    { addedByLeader: oldName },
+    { $set: { addedByLeader: newName } }
+  );
+  return result.modifiedCount ?? 0;
+}
+
+/** Reassign a deleted leader's students instead of losing the registrations. */
+export async function unassignStudentsLeader(
+  leaderName: string,
+  replacement = "Unassigned (Deleted Leader)"
+): Promise<number> {
+  return renameStudentsLeader(leaderName, replacement);
+}
+
+/** Delete one student. Returns false when the id does not exist. */
+export async function deleteStudent(id: string): Promise<boolean> {
+  if (!hasMongoUri) {
+    const records = await readFallback();
+    const remaining = records.filter((record) => record._id !== id);
+    if (remaining.length === records.length) return false;
+    await writeFallback(remaining);
+    return true;
+  }
+
+  await dbConnect();
+  try {
+    const deleted = await Student.findByIdAndDelete(id);
+    return Boolean(deleted);
+  } catch {
+    return false; // malformed ObjectId
+  }
+}
