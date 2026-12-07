@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">Swabhimaan Knowledge Circle</title>
+  <desc id="desc">A saffron flame rising above an open book inside a deep teal circle.</desc>
+  <circle cx="128" cy="128" r="122" fill="#0B4F4C"/>
+  <circle cx="128" cy="128" r="114" fill="none" stroke="#F2A541" stroke-width="7"/>
+  <path d="M128 40c15 17 19 27 12 39-4 7-10 10-17 7-16-6-11-26 5-46Z" fill="#FFC36A"/>
+  <circle cx="128" cy="75" r="7" fill="#FFF4D7"/>
+  <path d="M54 99c27-6 51 1 74 16 23-15 47-22 74-16v73c-29-4-53 1-74 17-21-16-45-21-74-17z" fill="#FFF8E8"/>
+  <g fill="none" stroke="#0B4F4C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M128 116v68M70 115c16 0 32 5 43 13m72-13c-16 0-32 5-43 13M70 136c15 0 29 4 40 11m76-11c-15 0-29 4-40 11"/>
+  </g>
+  <g fill="#F2A541"><circle cx="96" cy="210" r="5.5"/><circle cx="128" cy="215" r="5.5"/><circle cx="160" cy="210" r="5.5"/></g>
+</svg>

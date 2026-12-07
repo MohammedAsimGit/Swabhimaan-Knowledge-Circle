@@ -31,33 +31,47 @@ export default function Sidebar() {
 
   return (
     <>
-      {/* MOBILE TOP BAR — compact identity header, navigation lives in the bottom pill */}
-      <header className="flex shrink-0 items-center justify-between gap-3 px-4 pb-1 pt-4 md:hidden">
-        <Link href="/" className="flex min-w-0 items-center gap-3">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#0F766E] text-[13px] font-extrabold text-white shadow-[0_10px_22px_-12px_rgba(15,118,110,0.9)]">
-            SK
-          </span>
-          <span className="min-w-0">
-            <span className="block text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#141428]/40">
-              Swabhimaan
-            </span>
-            <span className="block truncate text-[15px] font-bold leading-tight text-[#141428]">
-              Knowledge Circle
-            </span>
-          </span>
-        </Link>
-
-        <div className="flex shrink-0 items-center gap-2">
-          <span className="rounded-full bg-[#D8D2FA] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-[#141428]/70">
-            {daysToEvent()}d
-          </span>
+      {/* MOBILE TOP BAR — floating identity card over the soft canvas */}
+      <header className="shrink-0 px-4 pb-2 pt-3 md:hidden">
+        <div className="flex items-center justify-between gap-3 rounded-[22px] border border-[#141428]/[0.06] bg-white/85 py-2 pl-2.5 pr-2 shadow-[0_18px_40px_-32px_rgba(15,23,42,0.9)] backdrop-blur-xl">
           <Link
-            href="/events"
-            aria-label="Events"
-            className="grid h-10 w-10 place-items-center rounded-full border border-[#141428]/10 bg-white text-[#141428] shadow-[0_8px_20px_-14px_rgba(15,23,42,0.7)] transition active:scale-95"
+            href="/"
+            aria-label="Swabhimaan Knowledge Circle — dashboard"
+            className="flex min-w-0 items-center gap-2.5"
           >
-            <CalendarDays size={18} />
+            <img
+              src="/logo.svg"
+              alt=""
+              aria-hidden="true"
+              className="h-10 w-10 shrink-0 rounded-full ring-1 ring-[#0B4F4C]/15"
+            />
+            <span className="min-w-0">
+              <span className="flex items-center gap-1.5">
+                <span className="truncate text-[14px] font-bold leading-tight tracking-[-0.01em] text-[#141428]">
+                  Swabhimaan
+                </span>
+                <span className="shrink-0 rounded-full bg-[#0B4F4C]/10 px-1.5 py-[1px] text-[8px] font-bold uppercase tracking-[0.12em] text-[#0B4F4C]">
+                  KC
+                </span>
+              </span>
+              <span className="mt-0.5 block truncate text-[10px] font-medium tracking-[0.01em] text-[#141428]/40">
+                Knowledge Movement
+              </span>
+            </span>
           </Link>
+
+          <div className="flex shrink-0 items-center gap-1.5">
+            <span className="rounded-full bg-[#0B4F4C] px-2.5 py-1.5 text-[9px] font-bold uppercase tracking-[0.08em] text-[#FFE7B8]">
+              {daysToEvent()} d
+            </span>
+            <Link
+              href="/events"
+              aria-label="Events"
+              className="grid h-9 w-9 place-items-center rounded-full bg-[#141428]/[0.05] text-[#141428]/60 transition active:scale-95"
+            >
+              <CalendarDays size={16} />
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -67,9 +81,11 @@ export default function Sidebar() {
           href="/"
           className="hidden flex-col items-center border-b border-slate-700 pb-6 pt-2 text-center md:flex"
         >
-          <div className="mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-[#F59E0B] text-2xl font-bold text-[#0F172A] shadow-lg">
-            SK
-          </div>
+          <img
+            src="/logo.svg"
+            alt="Swabhimaan Knowledge Circle"
+            className="mb-3 h-16 w-16 rounded-full shadow-lg ring-2 ring-[#F2A541]/35"
+          />
           <h2 className="text-lg font-bold">Swabhimaan</h2>
           <p className="text-xs text-slate-400">Knowledge Movement</p>
         </Link>
