@@ -144,7 +144,7 @@ export default function AddStudentDrawer({
       role="presentation"
     >
       <div
-        className="relative flex max-h-[90vh] w-full max-w-md animate-modal-in flex-col overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl thin-scrollbar md:p-8"
+        className="relative flex max-h-[88vh] w-full max-w-md animate-modal-in flex-col overflow-y-auto rounded-[26px] bg-white p-5 shadow-2xl thin-scrollbar md:max-h-[90vh] md:rounded-3xl md:p-8"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
@@ -153,10 +153,10 @@ export default function AddStudentDrawer({
         {/* HEADER */}
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight text-[#0F172A]">
+            <h2 className="text-[21px] font-bold tracking-[-0.02em] text-[#141428] md:text-2xl md:tracking-tight md:text-[#0F172A]">
               Add New Student
             </h2>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-[12.5px] text-[#141428]/45 md:text-sm md:text-slate-500">
               Register a student for the Dec 13 event
             </p>
           </div>
@@ -191,11 +191,11 @@ export default function AddStudentDrawer({
         {/* STEP 1 — SELECT LEADER */}
         {step === 1 && (
           <div className="mt-5">
-            <p className="text-sm text-slate-500">
+            <p className="text-[12.5px] leading-snug text-[#141428]/45 md:text-sm md:text-slate-500">
               Who is adding this student? Their name is stored with every record.
             </p>
 
-            <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <div className="mt-3.5 grid grid-cols-1 gap-2 sm:grid-cols-2 md:gap-2.5">
               {leadersLoading ? (
                 <p className="col-span-full py-6 text-center text-sm text-slate-400">
                   Loading leaders…
@@ -212,12 +212,12 @@ export default function AddStudentDrawer({
                       setLeader(l.name);
                       setStep(2);
                     }}
-                    className="group flex items-center gap-2.5 rounded-2xl border border-slate-200 bg-slate-50 p-3 text-left transition-all hover:-translate-y-px hover:border-[#0F766E] hover:bg-[#0F766E]/5 hover:shadow-sm"
+                    className="group flex items-center gap-2.5 rounded-[18px] border border-[#141428]/[0.07] bg-[#F6F5F2] p-2.5 text-left transition-all hover:-translate-y-px hover:border-[#0F766E] hover:bg-[#0F766E]/5 hover:shadow-sm md:rounded-2xl md:border-slate-200 md:bg-slate-50 md:p-3"
                   >
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#0F766E]/10 text-xs font-bold text-[#0F766E]">
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#0F766E]/10 text-[11px] font-bold text-[#0F766E] md:h-9 md:w-9 md:text-xs">
                       {initials(l.name)}
                     </span>
-                    <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-slate-700 group-hover:text-[#0F766E]">
+                    <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-[#141428] group-hover:text-[#0F766E] md:text-[13px] md:text-slate-700">
                       {l.name}
                     </span>
                   </button>

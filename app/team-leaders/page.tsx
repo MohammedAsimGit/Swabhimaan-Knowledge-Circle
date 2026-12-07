@@ -140,17 +140,17 @@ export default function TeamLeadersPage() {
   const totalRegistered = leaders.reduce((sum, leader) => sum + countFor(leader.name), 0);
 
   return (
-    <div className="mx-auto flex max-w-[1400px] flex-col gap-5 p-4 pb-10 md:p-6 lg:p-8">
+    <div className="mx-auto flex max-w-[1400px] flex-col gap-4 px-4 pb-28 pt-2 md:gap-5 md:p-6 md:pb-10 lg:p-8">
       {/* HEADER */}
-      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+      <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center md:gap-4">
         <div>
-          <p className="text-[10.5px] font-semibold uppercase tracking-[0.22em] text-[#0F766E]">
+          <p className="text-[9.5px] font-bold uppercase tracking-[0.2em] text-[#0F766E] md:text-[10.5px] md:font-semibold md:tracking-[0.22em]">
             Team Leaders
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#0F172A]">
+          <h1 className="mt-1 text-[22px] font-bold leading-tight tracking-[-0.02em] text-[#141428] md:text-2xl md:tracking-tight md:text-[#0F172A]">
             Mobilization team
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-[12.5px] leading-snug text-[#141428]/45 md:mt-1 md:text-sm md:text-slate-500">
             {loading
               ? "Loading team…"
               : `${leaders.length} leaders · ${totalRegistered} of ${totalTarget} target registrations`}
@@ -158,7 +158,7 @@ export default function TeamLeadersPage() {
         </div>
         <button
           onClick={openAddModal}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-5 py-3 text-sm font-semibold text-white shadow-md transition-all hover:-translate-y-px hover:bg-[#0d635c] active:translate-y-0 md:w-auto"
+          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#0F766E] px-5 py-3.5 text-[13px] font-semibold text-white shadow-[0_16px_30px_-18px_rgba(15,118,110,0.9)] transition-all active:scale-[0.99] md:w-auto md:rounded-xl md:py-3 md:text-sm md:shadow-md md:hover:-translate-y-px md:hover:bg-[#0d635c] md:active:translate-y-0"
         >
           <UserPlus size={18} />
           Add Leader
@@ -166,7 +166,7 @@ export default function TeamLeadersPage() {
       </div>
 
       {/* LEADER GRID */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 md:gap-5">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-5 xl:grid-cols-3">
         {loading ? (
           <div className="col-span-full rounded-3xl border border-slate-100 bg-white p-8 text-center text-sm text-slate-500 shadow-sm">
             Loading leaders...
@@ -184,18 +184,20 @@ export default function TeamLeadersPage() {
             return (
               <div
                 key={leader.id}
-                className="flex flex-col rounded-3xl border border-slate-100 bg-white p-5 shadow-sm md:p-6"
+                className="flex flex-col rounded-[24px] border border-[#141428]/[0.06] bg-white p-4 shadow-[0_16px_40px_-34px_rgba(15,23,42,0.9)] md:rounded-3xl md:border-slate-100 md:p-6 md:shadow-sm"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <div className="flex min-w-0 items-center gap-3">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#0F172A] text-sm font-bold text-white">
+                  <div className="flex min-w-0 items-center gap-2.5 md:gap-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#141428] text-[12.5px] font-bold text-white md:h-11 md:w-11 md:bg-[#0F172A] md:text-sm">
                       {initials(leader.name)}
                     </span>
                     <div className="min-w-0">
-                      <h2 className="truncate text-[15px] font-bold text-[#0F172A]">
+                      <h2 className="truncate text-[14.5px] font-bold tracking-[-0.01em] text-[#141428] md:text-[15px] md:tracking-normal md:text-[#0F172A]">
                         {leader.name}
                       </h2>
-                      <p className="truncate text-xs text-slate-500">{leader.role}</p>
+                      <p className="truncate text-[11px] text-[#141428]/40 md:text-xs md:text-slate-500">
+                        {leader.role}
+                      </p>
                     </div>
                   </div>
                   <span
@@ -211,13 +213,13 @@ export default function TeamLeadersPage() {
                   </span>
                 </div>
 
-                <div className="mt-4 flex items-center gap-2 text-xs text-slate-500">
-                  <Phone size={13} className="text-slate-400" />
+                <div className="mt-3.5 flex items-center gap-2 text-[11.5px] text-[#141428]/45 md:mt-4 md:text-xs md:text-slate-500">
+                  <Phone size={13} className="text-[#141428]/25 md:text-slate-400" />
                   {leader.phone || "No phone saved"}
                 </div>
 
-                <div className="mt-4">
-                  <div className="flex items-baseline justify-between text-xs font-medium text-slate-500">
+                <div className="mt-3.5 md:mt-4">
+                  <div className="flex items-baseline justify-between text-[11px] font-semibold text-[#141428]/45 md:text-xs md:font-medium md:text-slate-500">
                     <span className="flex items-center gap-1.5">
                       <Users size={13} className="text-slate-400" />
                       {count} students
@@ -227,7 +229,7 @@ export default function TeamLeadersPage() {
                       {leader.target} target
                     </span>
                   </div>
-                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#141428]/[0.07] md:h-2 md:bg-slate-100">
                     <div
                       className="h-full rounded-full bg-[#0F766E] transition-all duration-700"
                       style={{ width: `${percent}%` }}
@@ -238,11 +240,11 @@ export default function TeamLeadersPage() {
                   </p>
                 </div>
 
-                <div className="mt-4 flex items-center justify-end gap-2 border-t border-slate-100 pt-3">
+                <div className="mt-3.5 flex items-center justify-end gap-1.5 border-t border-[#141428]/[0.06] pt-3 md:mt-4 md:gap-2 md:border-slate-100">
                   <button
                     onClick={() => openEditModal(leader)}
                     aria-label={`Edit ${leader.name}`}
-                    className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-blue-600 transition-colors hover:bg-blue-50"
+                    className="flex items-center gap-1.5 rounded-full bg-[#141428]/[0.05] px-3 py-1.5 text-[11.5px] font-semibold text-[#141428]/70 transition-colors md:rounded-lg md:bg-transparent md:px-3 md:text-xs md:text-blue-600 md:hover:bg-blue-50"
                   >
                     <Pencil size={14} /> Edit
                   </button>
@@ -250,7 +252,7 @@ export default function TeamLeadersPage() {
                     onClick={() => handleDelete(leader)}
                     aria-label={`Delete ${leader.name}`}
                     disabled={deletingId === leader.id}
-                    className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="flex items-center gap-1.5 rounded-full bg-[#141428]/[0.05] px-3 py-1.5 text-[11.5px] font-semibold text-red-500 transition-colors disabled:cursor-not-allowed disabled:opacity-50 md:rounded-lg md:bg-transparent md:px-3 md:text-xs md:text-red-600 md:hover:bg-red-50"
                   >
                     <Trash2 size={14} /> Delete
                   </button>

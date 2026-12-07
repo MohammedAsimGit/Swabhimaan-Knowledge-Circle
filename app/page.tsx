@@ -7,7 +7,7 @@ import {
   Sparkles,
   User,
 } from "lucide-react";
-import { EVENT_DATE_LABEL } from "@/lib/leaders";
+import { EVENT_DATE_LABEL, EVENT_ISO } from "@/lib/leaders";
 
 const DETAILS = [
   { icon: Calendar, label: "Event date", value: "Sunday, 13 Dec 2026" },
@@ -26,129 +26,256 @@ const AGENDA = [
   { title: "Action", accent: "bg-[#0284C7]/10 text-[#0284C7]" },
 ];
 
+const MOBILE_TINTS = ["bg-[#FBCE86]", "bg-[#C6DDF7]"];
+
+function daysToEvent() {
+  const diff = new Date(EVENT_ISO).getTime() - Date.now();
+  return Math.max(0, Math.ceil(diff / 86_400_000));
+}
+
 export default function WelcomePage() {
   return (
-    <div className="mx-auto flex max-w-[1400px] flex-col gap-5 p-4 pb-10 md:p-6 lg:p-8">
-      {/* HERO BANNER */}
-      <section className="relative overflow-hidden rounded-3xl bg-[#0F172A] px-6 py-10 text-white shadow-panel md:px-10 md:py-14">
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.14]"
-          style={{
-            backgroundImage: "radial-gradient(circle at 1px 1px, #ffffff 1px, transparent 0)",
-            backgroundSize: "22px 22px",
-          }}
-        />
-        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#0F766E]/40 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-28 -left-16 h-64 w-64 rounded-full bg-[#F59E0B]/20 blur-3xl" />
+    <>
+      {/* ============================ MOBILE ============================ */}
+      <div className="flex flex-col gap-6 px-4 pb-28 pt-2 md:hidden">
+        {/* HERO */}
+        <section className="relative overflow-hidden rounded-[30px] bg-[#D8D2FA] p-6 text-[#141428]">
+          <div
+            className="pointer-events-none absolute inset-0 opacity-[0.45]"
+            style={{
+              backgroundImage: "radial-gradient(circle at 1px 1px, #ffffff 1px, transparent 0)",
+              backgroundSize: "18px 18px",
+            }}
+          />
+          <div className="pointer-events-none absolute -right-14 -top-12 h-44 w-44 rounded-full bg-[#9F8FF6]/50 blur-2xl" />
+          <div className="pointer-events-none absolute -bottom-16 -left-12 h-40 w-40 rounded-full bg-[#FBCE86]/60 blur-2xl" />
 
-        <div className="relative">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[10.5px] font-semibold uppercase tracking-[0.2em] text-white/70">
-            <Sparkles size={13} className="text-[#F59E0B]" />
-            Knowledge Movement
-          </span>
+          <div className="relative">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/60 px-3 py-1 text-[9.5px] font-bold uppercase tracking-[0.16em] text-[#141428]/60">
+              <Sparkles size={12} /> 13 Dec 2026
+            </span>
 
-          <h1 className="mt-5 max-w-3xl text-3xl font-bold leading-[1.1] tracking-tight sm:text-4xl lg:text-5xl">
-            SWABHIMAAN
-            <br className="sm:hidden" /> KNOWLEDGE CIRCLE
-          </h1>
+            <h1 className="mt-4 text-[32px] font-bold leading-[0.98] tracking-[-0.035em]">
+              Swabhimaan
+              <br />
+              Knowledge Circle
+            </h1>
 
-          <p className="mt-3 text-base font-semibold text-[#F59E0B] sm:text-lg">
-            Think Bigger. Learn Smarter. Lead Better.
-          </p>
+            <p className="mt-2.5 text-[12.5px] font-semibold text-[#141428]/55">
+              Think Bigger. Learn Smarter. Lead Better.
+            </p>
 
-          <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {DETAILS.map((detail) => {
-              const Icon = detail.icon;
-              return (
-                <div
-                  key={detail.label}
-                  className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.06] px-4 py-3 backdrop-blur-sm"
-                >
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/10 text-[#F59E0B]">
-                    <Icon size={17} />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/40">
-                      {detail.label}
-                    </p>
-                    <p className="truncate text-[13.5px] font-semibold text-white">
-                      {detail.value}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
+            <div className="mt-5 flex items-center gap-2">
+              <span className="rounded-full bg-[#0B1020] px-3.5 py-2 text-[10.5px] font-bold text-white">
+                {daysToEvent()} days to go
+              </span>
+              <span className="rounded-full bg-white/60 px-3.5 py-2 text-[10.5px] font-semibold text-[#141428]/70">
+                10:00 AM start
+              </span>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* VISION & AGENDA */}
-      <section className="grid gap-4 md:grid-cols-2 md:gap-5">
-        <div className="flex flex-col rounded-3xl border border-slate-100 bg-white p-6 shadow-sm md:p-8">
-          <p className="text-[10.5px] font-semibold uppercase tracking-[0.22em] text-[#0F766E]">
-            Our Vision
-          </p>
-          <h2 className="mt-2 text-xl font-bold tracking-tight text-[#0F172A]">
-            Why we gather
-          </h2>
-          <p className="mt-4 text-[15px] leading-relaxed text-slate-600">
-            A learning forum for undergraduate students to build financial awareness,
-            practical life skills, leadership and confidence for the next stage of their
-            journey.
-          </p>
-
-          <blockquote className="mt-6 rounded-2xl border-l-4 border-[#F59E0B] bg-[#F59E0B]/[0.07] p-4 text-[14.5px] italic leading-relaxed text-[#3A2A08]">
-            “Education gives you knowledge. Leadership gives you responsibility.”
-          </blockquote>
-
-          <p className="mt-auto pt-6 text-xs font-medium text-slate-400">
-            {EVENT_DATE_LABEL} · Karumariamma Function Hall
-          </p>
-        </div>
-
-        <div className="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm md:p-8">
-          <p className="text-[10.5px] font-semibold uppercase tracking-[0.22em] text-[#0F766E]">
-            The Agenda
-          </p>
-          <h2 className="mt-2 text-xl font-bold tracking-tight text-[#0F172A]">
-            Seven discussions
-          </h2>
-
-          <ol className="mt-5 space-y-2.5">
-            {AGENDA.map((item, index) => (
-              <li
-                key={item.title}
-                className="flex items-center gap-3 rounded-xl border border-slate-100 px-3 py-2.5"
+        {/* EVENT FACTS — swipeable chips */}
+        <div className="no-scrollbar -mx-4 flex snap-x gap-2.5 overflow-x-auto px-4 pb-1">
+          {DETAILS.map((detail) => {
+            const Icon = detail.icon;
+            return (
+              <div
+                key={detail.label}
+                className="flex min-w-[132px] shrink-0 snap-start flex-col gap-2 rounded-[22px] border border-[#141428]/10 bg-white px-3.5 py-3"
               >
-                <span
-                  className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[11px] font-bold ${item.accent}`}
-                >
+                <Icon size={15} className="text-[#0F766E]" />
+                <div>
+                  <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#141428]/35">
+                    {detail.label}
+                  </p>
+                  <p className="mt-0.5 text-[11.5px] font-semibold leading-tight text-[#141428]">
+                    {detail.value}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* AGENDA */}
+        <section className="flex flex-col gap-3">
+          <div className="flex items-end justify-between px-1">
+            <h2 className="text-[21px] font-bold tracking-[-0.02em] text-[#141428]">
+              Event day
+            </h2>
+            <span className="text-[11px] font-semibold text-[#141428]/40">7 sessions</span>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5">
+            {AGENDA.map((item, index) => (
+              <div
+                key={item.title}
+                className={`flex min-h-[100px] flex-col justify-between rounded-[24px] p-3.5 ${MOBILE_TINTS[index % 2]}`}
+              >
+                <span className="w-fit rounded-full bg-white/60 px-2.5 py-1 text-[9.5px] font-bold text-[#141428]/55">
                   {String(index + 1).padStart(2, "0")}
                 </span>
-                <span className="text-[13.5px] font-medium text-slate-700">
+                <p className="text-[14px] font-semibold leading-[1.2] tracking-[-0.01em] text-[#141428]">
                   {item.title}
-                </span>
-              </li>
+                </p>
+              </div>
             ))}
-          </ol>
-        </div>
-      </section>
+          </div>
+        </section>
 
-      {/* QUICK ACTION */}
-      <section className="rounded-3xl border border-slate-100 bg-white p-6 text-center shadow-sm md:p-8">
-        <h2 className="text-lg font-bold text-[#0F172A]">Ready when you are</h2>
-        <p className="mx-auto mt-1 max-w-xl text-sm text-slate-500">
-          Add registrations, follow up with tentative students and export the list for
-          event day.
-        </p>
+        {/* VISION */}
+        <section className="rounded-[26px] border border-[#141428]/[0.07] bg-white p-5">
+          <p className="text-[9.5px] font-bold uppercase tracking-[0.2em] text-[#0F766E]">
+            Our vision
+          </p>
+          <p className="mt-2 text-[13px] leading-relaxed text-[#141428]/65">
+            A learning forum for undergraduate students to build financial awareness,
+            practical life skills, leadership and confidence.
+          </p>
+          <p className="mt-4 rounded-2xl bg-[#FBCE86]/45 p-3.5 text-[12.5px] italic leading-relaxed text-[#3A2A08]">
+            “Education gives you knowledge. Leadership gives you responsibility.”
+          </p>
+        </section>
+
+        {/* CTA */}
         <Link
           href="/students"
-          className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_14px_30px_-16px_rgba(14,90,107,0.9)] transition-all hover:-translate-y-px hover:bg-[#0d635c] active:translate-y-0 sm:w-auto"
+          className="flex items-center justify-between gap-2 rounded-full bg-[#0B1020] px-5 py-4 text-[13px] font-semibold text-white shadow-[0_18px_35px_-20px_rgba(11,16,32,0.9)] transition active:scale-[0.99]"
         >
-          Manage Student Registrations
+          Manage student registrations
           <ArrowRight size={17} />
         </Link>
-      </section>
-    </div>
+
+        <p className="pb-1 text-center text-[10px] font-medium text-[#141428]/35">
+          {EVENT_DATE_LABEL} · Karumariamma Function Hall
+        </p>
+      </div>
+
+      {/* ============================ DESKTOP ============================ */}
+      <div className="mx-auto hidden max-w-[1400px] flex-col gap-5 p-4 pb-10 md:flex md:p-6 lg:p-8">
+        {/* HERO BANNER */}
+        <section className="relative overflow-hidden rounded-3xl bg-[#0F172A] px-6 py-10 text-white shadow-panel md:px-10 md:py-14">
+          <div
+            className="pointer-events-none absolute inset-0 opacity-[0.14]"
+            style={{
+              backgroundImage: "radial-gradient(circle at 1px 1px, #ffffff 1px, transparent 0)",
+              backgroundSize: "22px 22px",
+            }}
+          />
+          <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#0F766E]/40 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-28 -left-16 h-64 w-64 rounded-full bg-[#F59E0B]/20 blur-3xl" />
+
+          <div className="relative">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[10.5px] font-semibold uppercase tracking-[0.2em] text-white/70">
+              <Sparkles size={13} className="text-[#F59E0B]" />
+              Knowledge Movement
+            </span>
+
+            <h1 className="mt-5 max-w-3xl text-3xl font-bold leading-[1.1] tracking-tight sm:text-4xl lg:text-5xl">
+              SWABHIMAAN
+              <br className="sm:hidden" /> KNOWLEDGE CIRCLE
+            </h1>
+
+            <p className="mt-3 text-base font-semibold text-[#F59E0B] sm:text-lg">
+              Think Bigger. Learn Smarter. Lead Better.
+            </p>
+
+            <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              {DETAILS.map((detail) => {
+                const Icon = detail.icon;
+                return (
+                  <div
+                    key={detail.label}
+                    className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.06] px-4 py-3 backdrop-blur-sm"
+                  >
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/10 text-[#F59E0B]">
+                      <Icon size={17} />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/40">
+                        {detail.label}
+                      </p>
+                      <p className="truncate text-[13.5px] font-semibold text-white">
+                        {detail.value}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* VISION & AGENDA */}
+        <section className="grid gap-4 md:grid-cols-2 md:gap-5">
+          <div className="flex flex-col rounded-3xl border border-slate-100 bg-white p-6 shadow-sm md:p-8">
+            <p className="text-[10.5px] font-semibold uppercase tracking-[0.22em] text-[#0F766E]">
+              Our Vision
+            </p>
+            <h2 className="mt-2 text-xl font-bold tracking-tight text-[#0F172A]">
+              Why we gather
+            </h2>
+            <p className="mt-4 text-[15px] leading-relaxed text-slate-600">
+              A learning forum for undergraduate students to build financial awareness,
+              practical life skills, leadership and confidence for the next stage of their
+              journey.
+            </p>
+
+            <blockquote className="mt-6 rounded-2xl border-l-4 border-[#F59E0B] bg-[#F59E0B]/[0.07] p-4 text-[14.5px] italic leading-relaxed text-[#3A2A08]">
+              “Education gives you knowledge. Leadership gives you responsibility.”
+            </blockquote>
+
+            <p className="mt-auto pt-6 text-xs font-medium text-slate-400">
+              {EVENT_DATE_LABEL} · Karumariamma Function Hall
+            </p>
+          </div>
+
+          <div className="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm md:p-8">
+            <p className="text-[10.5px] font-semibold uppercase tracking-[0.22em] text-[#0F766E]">
+              The Agenda
+            </p>
+            <h2 className="mt-2 text-xl font-bold tracking-tight text-[#0F172A]">
+              Seven discussions
+            </h2>
+
+            <ol className="mt-5 space-y-2.5">
+              {AGENDA.map((item, index) => (
+                <li
+                  key={item.title}
+                  className="flex items-center gap-3 rounded-xl border border-slate-100 px-3 py-2.5"
+                >
+                  <span
+                    className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[11px] font-bold ${item.accent}`}
+                  >
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className="text-[13.5px] font-medium text-slate-700">
+                    {item.title}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* QUICK ACTION */}
+        <section className="rounded-3xl border border-slate-100 bg-white p-6 text-center shadow-sm md:p-8">
+          <h2 className="text-lg font-bold text-[#0F172A]">Ready when you are</h2>
+          <p className="mx-auto mt-1 max-w-xl text-sm text-slate-500">
+            Add registrations, follow up with tentative students and export the list for
+            event day.
+          </p>
+          <Link
+            href="/students"
+            className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_14px_30px_-16px_rgba(14,90,107,0.9)] transition-all hover:-translate-y-px hover:bg-[#0d635c] active:translate-y-0 sm:w-auto"
+          >
+            Manage Student Registrations
+            <ArrowRight size={17} />
+          </Link>
+        </section>
+      </div>
+    </>
   );
 }

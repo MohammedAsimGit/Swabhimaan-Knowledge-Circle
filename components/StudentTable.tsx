@@ -172,19 +172,21 @@ export default function StudentTable({
 
   return (
     <>
-      <section className="flex flex-1 flex-col rounded-3xl border border-slate-100 bg-white shadow-sm">
-        <div className="flex flex-col justify-between gap-4 border-b border-slate-100 p-4 md:flex-row md:items-center md:p-6">
+      <section className="flex flex-1 flex-col rounded-[26px] border-0 bg-transparent md:border md:border-slate-100 md:bg-white md:shadow-sm">
+        <div className="flex flex-col justify-between gap-3 border-0 p-0 pb-3 md:flex-row md:items-center md:gap-4 md:border-b md:border-slate-100 md:p-6">
           <div>
-            <h2 className="text-lg font-bold text-[#0F172A]">Master Student List</h2>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <h2 className="text-[17px] font-bold tracking-[-0.01em] text-[#141428] md:text-lg md:tracking-normal md:text-[#0F172A]">
+              Master Student List
+            </h2>
+            <p className="mt-0.5 text-[11.5px] text-[#141428]/40 md:text-xs md:text-slate-500">
               {total} {total === 1 ? "registration" : "registrations"} recorded
             </p>
           </div>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center md:gap-3">
             <div className="relative w-full sm:w-72">
               <Search
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#141428]/35 md:left-3 md:text-slate-400"
                 size={18}
               />
               <input
@@ -192,12 +194,12 @@ export default function StudentTable({
                 placeholder="Search name, phone or leader..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-10 pr-4 text-sm transition-all focus:border-transparent focus:outline-none focus:ring-2 focus:ring-[#0F766E]"
+                className="w-full rounded-full border-0 bg-white py-3 pl-10 pr-4 text-[13px] shadow-[0_10px_25px_-24px_rgba(15,23,42,0.9)] transition-all focus:outline-none focus:ring-2 focus:ring-[#0F766E]/40 md:rounded-xl md:border md:border-slate-200 md:bg-slate-50 md:py-2 md:text-sm md:shadow-none md:focus:border-transparent md:focus:ring-[#0F766E]"
               />
             </div>
             <button
               onClick={exportToCSV}
-              className="flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition-all hover:bg-slate-50"
+              className="flex items-center justify-center gap-2 rounded-full bg-[#0B1020] px-4 py-3 text-[12.5px] font-semibold text-white transition-all active:scale-[0.99] md:rounded-xl md:border md:border-slate-300 md:bg-white md:py-2 md:text-sm md:text-slate-700 md:shadow-sm md:hover:bg-slate-50"
             >
               <Download size={16} />
               Export CSV
@@ -295,11 +297,11 @@ export default function StudentTable({
         </div>
 
         {/* MOBILE CARDS */}
-        <div className="flex flex-col gap-3 p-4 md:hidden">
+        <div className="flex flex-col gap-2.5 p-0 pt-1 md:hidden">
           {loading ? (
             <div className="py-4 text-center text-sm text-slate-500">Loading...</div>
           ) : filteredStudents.length === 0 ? (
-            <div className="py-4 text-center text-sm text-slate-500">
+            <div className="rounded-[22px] bg-white p-6 text-center text-[13px] text-[#141428]/45">
               {total === 0
                 ? "No students found. Add the first one from the dashboard."
                 : "No students match your search."}
@@ -308,10 +310,12 @@ export default function StudentTable({
             filteredStudents.map((s) => (
               <div
                 key={s.id}
-                className="flex flex-col gap-2 rounded-xl border border-slate-100 bg-slate-50 p-4"
+                className="flex flex-col gap-2 rounded-[22px] bg-white p-4 shadow-[0_14px_35px_-30px_rgba(15,23,42,0.9)]"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <h4 className="font-bold text-[#0F172A]">{s.name}</h4>
+                  <h4 className="text-[14.5px] font-bold tracking-[-0.01em] text-[#141428]">
+                    {s.name}
+                  </h4>
                   <div className="flex shrink-0 items-center gap-1">
                     <span
                       className={`rounded-full px-2 py-1 text-xs font-bold ${
@@ -325,7 +329,7 @@ export default function StudentTable({
                     <button
                       onClick={() => openEditModal(s)}
                       aria-label={`Edit ${s.name}`}
-                      className="rounded-md bg-blue-100 p-1.5 text-blue-600"
+                      className="grid h-8 w-8 place-items-center rounded-full bg-[#141428]/[0.05] text-[#141428]/70"
                     >
                       <Pencil size={14} />
                     </button>
@@ -333,23 +337,23 @@ export default function StudentTable({
                       onClick={() => handleDelete(s)}
                       aria-label={`Delete ${s.name}`}
                       disabled={deletingId === s.id}
-                      className="rounded-md bg-red-100 p-1.5 text-red-600 disabled:opacity-50"
+                      className="grid h-8 w-8 place-items-center rounded-full bg-[#141428]/[0.05] text-red-500 disabled:opacity-50"
                     >
                       <Trash2 size={14} />
                     </button>
                   </div>
                 </div>
-                <p className="flex items-center gap-1.5 text-sm text-slate-600">
-                  <Phone size={13} className="text-slate-400" /> {s.phone}
+                <p className="flex items-center gap-1.5 text-[13px] font-medium text-[#141428]/65">
+                  <Phone size={13} className="text-[#141428]/30" /> {s.phone}
                 </p>
-                <p className="flex items-center gap-1.5 text-xs text-slate-500">
-                  <GraduationCap size={13} className="text-slate-400" /> {s.class} • {s.degree}
+                <p className="flex items-center gap-1.5 text-[11.5px] text-[#141428]/45">
+                  <GraduationCap size={13} className="text-[#141428]/30" /> {s.class} • {s.degree}
                 </p>
-                <div className="mt-2 flex items-center gap-2 border-t border-slate-200 pt-2">
+                <div className="mt-1.5 flex items-center gap-2 border-t border-[#141428]/[0.06] pt-2.5">
                   <div className="flex h-5 w-5 items-center justify-center rounded-full bg-[#0F172A] text-[10px] font-bold text-white">
                     {iconForLeader(s.addedByLeader)}
                   </div>
-                  <span className="text-xs text-slate-500">Added by {s.addedByLeader}</span>
+                  <span className="text-[11px] text-[#141428]/45">Added by {s.addedByLeader}</span>
                 </div>
               </div>
             ))
