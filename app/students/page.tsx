@@ -194,20 +194,23 @@ export default function StudentsPage() {
             {leaderEntries.length}/{leaderCount || "—"} active
           </span>
         </div>
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 md:gap-4 lg:grid-cols-4">
+        <div className="no-scrollbar -mx-4 flex snap-x gap-2.5 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-4">
           {loading ? (
             Array.from({ length: 4 }).map((_, index) => (
-              <Skeleton key={index} className="h-[58px] md:h-[86px]" />
+              <Skeleton
+                key={index}
+                className="h-[58px] min-w-[150px] shrink-0 snap-start md:h-[86px] md:min-w-0 md:shrink"
+              />
             ))
           ) : leaderEntries.length === 0 ? (
-            <div className="col-span-full rounded-[20px] bg-white p-6 text-center text-sm text-slate-500 shadow-sm">
+            <div className="w-full rounded-[20px] bg-white p-6 text-center text-sm text-slate-500 shadow-sm">
               No students added yet.
             </div>
           ) : (
             leaderEntries.map(([leader, leaderStudents]) => (
               <div
                 key={leader}
-                className="flex items-center justify-between gap-2 rounded-[20px] border border-[#141428]/[0.06] bg-white p-3 shadow-[0_10px_25px_-24px_rgba(15,23,42,0.8)] md:gap-3 md:rounded-2xl md:border-slate-100 md:p-5 md:shadow-sm"
+                className="flex min-w-[150px] shrink-0 snap-start items-center justify-between gap-2 rounded-[20px] border border-[#141428]/[0.06] bg-white p-3 shadow-[0_10px_25px_-24px_rgba(15,23,42,0.8)] md:min-w-0 md:shrink md:gap-3 md:rounded-2xl md:border-slate-100 md:p-5 md:shadow-sm"
               >
                 <div className="flex min-w-0 items-center gap-2 md:gap-3">
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0F172A] text-[11px] font-bold text-white md:h-9 md:w-9 md:text-xs">
