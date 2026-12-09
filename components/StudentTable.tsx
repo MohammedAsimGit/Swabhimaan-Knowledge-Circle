@@ -2,11 +2,10 @@
 
 import { useState } from "react";
 import {
-  Download,
+  ChevronDown,
   GraduationCap,
   Pencil,
   Phone,
-  Search,
   Trash2,
   X,
 } from "lucide-react";
@@ -48,19 +47,22 @@ interface StudentTableProps {
   students: Student[];
   onRefresh: () => void | Promise<void>;
   loading?: boolean;
+  /** Search text lives in the sticky header, so the page owns it. */
+  searchTerm?: string;
 }
 
 export default function StudentTable({
   students,
   onRefresh,
   loading = false,
+  searchTerm = "",
 }: StudentTableProps) {
-  const [searchTerm, setSearchTerm] = useState("");
   const [editingStudent, setEditingStudent] = useState<Student | null>(null);
   const [editFormData, setEditFormData] = useState<EditForm>(EMPTY_EDIT);
   const [editError, setEditError] = useState("");
   const [isUpdating, setIsUpdating] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const total = students.length;
   const query = searchTerm.trim().toLowerCase();
@@ -139,37 +141,6 @@ export default function StudentTable({
     }
   };
 
-  /* ------------------------------ export ------------------------------ */
-
-  const exportToCSV = () => {
-    if (students.length === 0) {
-      window.alert("No data to export");
-      return;
-    }
-
-    const headers = ["Name", "Phone", "Class", "Degree", "Status", "Added By"];
-    const escape = (value: string) => `"${String(value).replace(/"/g, '""')}"`;
-    const csvData = students.map((s) =>
-      [s.name, s.phone, s.class, s.degree, s.status, s.addedByLeader]
-        .map(escape)
-        .join(",")
-    );
-    const csvContent = [headers.join(","), ...csvData].join("\r\n");
-
-    // The BOM keeps Excel from mangling non-ASCII names.
-    const blob = new Blob([`\uFEFF${csvContent}`], {
-      type: "text/csv;charset=utf-8;",
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.setAttribute("download", "swabhimaan_students.csv");
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-  };
-
   return (
     <>
       <section className="flex flex-1 flex-col rounded-[26px] border-0 bg-transparent md:border md:border-slate-100 md:bg-white md:shadow-sm">
@@ -181,29 +152,6 @@ export default function StudentTable({
             <p className="mt-0.5 text-[11.5px] text-[#141428]/40 md:text-xs md:text-slate-500">
               {total} {total === 1 ? "registration" : "registrations"} recorded
             </p>
-          </div>
-
-          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center md:gap-3">
-            <div className="relative w-full sm:w-72">
-              <Search
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#141428]/35 md:left-3 md:text-slate-400"
-                size={18}
-              />
-              <input
-                type="text"
-                placeholder="Search name, phone or leader..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full rounded-full border-0 bg-white py-3 pl-10 pr-4 text-[13px] shadow-[0_10px_25px_-24px_rgba(15,23,42,0.9)] transition-all focus:outline-none focus:ring-2 focus:ring-[#0F766E]/40 md:rounded-xl md:border md:border-slate-200 md:bg-slate-50 md:py-2 md:text-sm md:shadow-none md:focus:border-transparent md:focus:ring-[#0F766E]"
-              />
-            </div>
-            <button
-              onClick={exportToCSV}
-              className="flex items-center justify-center gap-2 rounded-full bg-[#0B1020] px-4 py-3 text-[12.5px] font-semibold text-white transition-all active:scale-[0.99] md:rounded-xl md:border md:border-slate-300 md:bg-white md:py-2 md:text-sm md:text-slate-700 md:shadow-sm md:hover:bg-slate-50"
-            >
-              <Download size={16} />
-              Export CSV
-            </button>
           </div>
         </div>
 
@@ -296,8 +244,8 @@ export default function StudentTable({
           </table>
         </div>
 
-        {/* MOBILE CARDS */}
-        <div className="flex flex-col gap-2.5 p-0 pt-1 md:hidden">
+        {/* MOBILE — one thin row per student, tap to expand */}
+        <div className="flex flex-col gap-1.5 p-0 pt-1 md:hidden">
           {loading ? (
             <div className="py-4 text-center text-sm text-slate-500">Loading...</div>
           ) : filteredStudents.length === 0 ? (
@@ -307,56 +255,93 @@ export default function StudentTable({
                 : "No students match your search."}
             </div>
           ) : (
-            filteredStudents.map((s) => (
-              <div
-                key={s.id}
-                className="flex flex-col gap-2 rounded-[22px] bg-white p-4 shadow-[0_14px_35px_-30px_rgba(15,23,42,0.9)]"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <h4 className="text-[14.5px] font-bold tracking-[-0.01em] text-[#141428]">
-                    {s.name}
-                  </h4>
-                  <div className="flex shrink-0 items-center gap-1">
-                    <span
-                      className={`rounded-full px-2 py-1 text-xs font-bold ${
-                        s.status === "100%"
-                          ? "bg-green-100 text-green-700"
-                          : "bg-orange-100 text-orange-700"
-                      }`}
-                    >
-                      {s.status}
+            filteredStudents.map((s) => {
+              const open = expandedId === s.id;
+              return (
+                <div
+                  key={s.id}
+                  className={`overflow-hidden rounded-[18px] bg-white transition-shadow duration-300 ${
+                    open
+                      ? "shadow-[0_18px_40px_-30px_rgba(15,23,42,0.9)]"
+                      : "shadow-[0_8px_20px_-26px_rgba(15,23,42,0.8)]"
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setExpandedId(open ? null : s.id)}
+                    aria-expanded={open}
+                    aria-label={`${open ? "Hide" : "Show"} details for ${s.name}`}
+                    className="flex w-full items-center justify-between gap-2 px-3.5 py-3 text-left"
+                  >
+                    <span className="min-w-0 truncate text-[13.5px] font-semibold text-[#141428]">
+                      {s.name}
                     </span>
-                    <button
-                      onClick={() => openEditModal(s)}
-                      aria-label={`Edit ${s.name}`}
-                      className="grid h-8 w-8 place-items-center rounded-full bg-[#141428]/[0.05] text-[#141428]/70"
-                    >
-                      <Pencil size={14} />
-                    </button>
-                    <button
-                      onClick={() => handleDelete(s)}
-                      aria-label={`Delete ${s.name}`}
-                      disabled={deletingId === s.id}
-                      className="grid h-8 w-8 place-items-center rounded-full bg-[#141428]/[0.05] text-red-500 disabled:opacity-50"
-                    >
-                      <Trash2 size={14} />
-                    </button>
+                    <span className="flex shrink-0 items-center gap-2">
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10.5px] font-bold ${
+                          s.status === "100%"
+                            ? "bg-green-100 text-green-700"
+                            : "bg-orange-100 text-orange-700"
+                        }`}
+                      >
+                        {s.status}
+                      </span>
+                      <ChevronDown
+                        size={16}
+                        className={`text-[#141428]/35 transition-transform duration-300 ${
+                          open ? "rotate-180" : ""
+                        }`}
+                      />
+                    </span>
+                  </button>
+
+                  <div
+                    className={`grid transition-all duration-300 ease-out ${
+                      open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <div className="flex flex-col gap-2 px-3.5 pb-3.5">
+                        <p className="flex items-center gap-1.5 text-[12.5px] font-medium text-[#141428]/65">
+                          <Phone size={13} className="text-[#141428]/30" /> {s.phone}
+                        </p>
+                        <p className="flex items-center gap-1.5 text-[11.5px] text-[#141428]/45">
+                          <GraduationCap size={13} className="text-[#141428]/30" /> {s.class} •{" "}
+                          {s.degree}
+                        </p>
+                        <div className="flex items-center gap-2">
+                          <div className="flex h-5 w-5 items-center justify-center rounded-full bg-[#0F172A] text-[10px] font-bold text-white">
+                            {iconForLeader(s.addedByLeader)}
+                          </div>
+                          <span className="text-[11px] text-[#141428]/45">
+                            Added by {s.addedByLeader}
+                          </span>
+                        </div>
+
+                        <div className="mt-1 flex items-center gap-2 border-t border-[#141428]/[0.06] pt-2.5">
+                          <button
+                            onClick={() => openEditModal(s)}
+                            aria-label={`Edit ${s.name}`}
+                            className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#141428]/[0.05] py-2 text-[12px] font-semibold text-[#141428]/70 transition active:scale-[0.99]"
+                          >
+                            <Pencil size={13} /> Edit
+                          </button>
+                          <button
+                            onClick={() => handleDelete(s)}
+                            aria-label={`Delete ${s.name}`}
+                            disabled={deletingId === s.id}
+                            className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-red-50 py-2 text-[12px] font-semibold text-red-600 transition active:scale-[0.99] disabled:opacity-50"
+                          >
+                            <Trash2 size={13} />
+                            {deletingId === s.id ? "Deleting…" : "Delete"}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
-                <p className="flex items-center gap-1.5 text-[13px] font-medium text-[#141428]/65">
-                  <Phone size={13} className="text-[#141428]/30" /> {s.phone}
-                </p>
-                <p className="flex items-center gap-1.5 text-[11.5px] text-[#141428]/45">
-                  <GraduationCap size={13} className="text-[#141428]/30" /> {s.class} • {s.degree}
-                </p>
-                <div className="mt-1.5 flex items-center gap-2 border-t border-[#141428]/[0.06] pt-2.5">
-                  <div className="flex h-5 w-5 items-center justify-center rounded-full bg-[#0F172A] text-[10px] font-bold text-white">
-                    {iconForLeader(s.addedByLeader)}
-                  </div>
-                  <span className="text-[11px] text-[#141428]/45">Added by {s.addedByLeader}</span>
-                </div>
-              </div>
-            ))
+              );
+            })
           )}
         </div>
       </section>

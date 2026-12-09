@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -7,14 +10,16 @@ import {
   Sparkles,
   User,
 } from "lucide-react";
-import { EVENT_DATE_LABEL, EVENT_ISO } from "@/lib/leaders";
 
-const DETAILS = [
-  { icon: Calendar, label: "Event date", value: "Sunday, 13 Dec 2026" },
-  { icon: Clock, label: "Start time", value: "10:00 AM" },
-  { icon: MapPin, label: "Venue", value: "Karumariamma Function Hall" },
-  { icon: User, label: "Host", value: "Gaurav Sureka" },
-];
+interface ActiveEvent {
+  id: string;
+  title: string;
+  date: string;
+  time: string;
+  venue: string;
+  host: string;
+  isActive: boolean;
+}
 
 const AGENDA = [
   { title: "Welcome", accent: "bg-[#0F766E]/10 text-[#0F766E]" },
@@ -28,12 +33,65 @@ const AGENDA = [
 
 const MOBILE_TINTS = ["bg-[#FBCE86]", "bg-[#C6DDF7]"];
 
-function daysToEvent() {
-  const diff = new Date(EVENT_ISO).getTime() - Date.now();
-  return Math.max(0, Math.ceil(diff / 86_400_000));
+function formatDate(value: string) {
+  if (!value) return "Date to be announced";
+  const parsed = new Date(`${value}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return value;
+  return new Intl.DateTimeFormat("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(parsed);
+}
+
+function daysUntil(value: string) {
+  if (!value) return null;
+  const target = new Date(`${value}T00:00:00`).getTime();
+  if (Number.isNaN(target)) return null;
+  return Math.max(0, Math.ceil((target - Date.now()) / 86_400_000));
 }
 
 export default function WelcomePage() {
+  const [event, setEvent] = useState<ActiveEvent | null>(null);
+  const [loaded, setLoaded] = useState(false);
+
+  // The featured event comes from the database, so the home page follows
+  // whatever is marked "Show on Home Screen" on the Events page.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/events?active=true", { cache: "no-store" });
+        const data = await res.json();
+        if (!cancelled && data.success && Array.isArray(data.data)) {
+          setEvent(data.data[0] ?? null);
+        }
+      } catch (error) {
+        if (!cancelled) console.error("Failed to load the active event", error);
+      } finally {
+        if (!cancelled) setLoaded(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const title = event?.title ?? (loaded ? "No active event currently." : "Loading event…");
+  const dateLabel = event ? formatDate(event.date) : "Date to be announced";
+  const timeLabel = event?.time || "Time to be announced";
+  const venueLabel = event?.venue || "Venue to be announced";
+  const hostLabel = event?.host || "Host to be announced";
+  const days = event ? daysUntil(event.date) : null;
+
+  const details = [
+    { icon: Calendar, label: "Event date", value: dateLabel },
+    { icon: Clock, label: "Start time", value: timeLabel },
+    { icon: MapPin, label: "Venue", value: venueLabel },
+    { icon: User, label: "Host", value: hostLabel },
+  ];
+
   return (
     <>
       {/* ============================ MOBILE ============================ */}
@@ -52,25 +110,25 @@ export default function WelcomePage() {
 
           <div className="relative">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/60 px-3 py-1 text-[9.5px] font-bold uppercase tracking-[0.16em] text-[#141428]/60">
-              <Sparkles size={12} /> 13 Dec 2026
+              <Sparkles size={12} /> {dateLabel}
             </span>
 
             <h1 className="mt-4 text-[32px] font-bold leading-[0.98] tracking-[-0.035em]">
-              Swabhimaan
-              <br />
-              Knowledge Circle
+              {title}
             </h1>
 
             <p className="mt-2.5 text-[12.5px] font-semibold text-[#141428]/55">
               Think Bigger. Learn Smarter. Lead Better.
             </p>
 
-            <div className="mt-5 flex items-center gap-2">
-              <span className="rounded-full bg-[#0B1020] px-3.5 py-2 text-[10.5px] font-bold text-white">
-                {daysToEvent()} days to go
-              </span>
+            <div className="mt-5 flex flex-wrap items-center gap-2">
+              {days !== null && (
+                <span className="rounded-full bg-[#0B1020] px-3.5 py-2 text-[10.5px] font-bold text-white">
+                  {days} days to go
+                </span>
+              )}
               <span className="rounded-full bg-white/60 px-3.5 py-2 text-[10.5px] font-semibold text-[#141428]/70">
-                10:00 AM start
+                {timeLabel}
               </span>
             </div>
           </div>
@@ -78,7 +136,7 @@ export default function WelcomePage() {
 
         {/* EVENT FACTS — swipeable chips */}
         <div className="no-scrollbar -mx-4 flex snap-x gap-2.5 overflow-x-auto px-4 pb-1">
-          {DETAILS.map((detail) => {
+          {details.map((detail) => {
             const Icon = detail.icon;
             return (
               <div
@@ -149,7 +207,7 @@ export default function WelcomePage() {
         </Link>
 
         <p className="pb-1 text-center text-[10px] font-medium text-[#141428]/35">
-          {EVENT_DATE_LABEL} · Karumariamma Function Hall
+          {dateLabel} · {venueLabel}
         </p>
       </div>
 
@@ -173,9 +231,8 @@ export default function WelcomePage() {
               Knowledge Movement
             </span>
 
-            <h1 className="mt-5 max-w-3xl text-3xl font-bold leading-[1.1] tracking-tight sm:text-4xl lg:text-5xl">
-              SWABHIMAAN
-              <br className="sm:hidden" /> KNOWLEDGE CIRCLE
+            <h1 className="mt-5 max-w-3xl text-3xl font-bold uppercase leading-[1.1] tracking-tight sm:text-4xl lg:text-5xl">
+              {title}
             </h1>
 
             <p className="mt-3 text-base font-semibold text-[#F59E0B] sm:text-lg">
@@ -183,7 +240,7 @@ export default function WelcomePage() {
             </p>
 
             <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              {DETAILS.map((detail) => {
+              {details.map((detail) => {
                 const Icon = detail.icon;
                 return (
                   <div
@@ -228,7 +285,7 @@ export default function WelcomePage() {
             </blockquote>
 
             <p className="mt-auto pt-6 text-xs font-medium text-slate-400">
-              {EVENT_DATE_LABEL} · Karumariamma Function Hall
+              {dateLabel} · {venueLabel}
             </p>
           </div>
 

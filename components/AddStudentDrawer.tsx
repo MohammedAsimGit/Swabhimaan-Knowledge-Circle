@@ -21,6 +21,9 @@ interface DrawerProps {
   onStudentAdded: () => void;
 }
 
+/** Remembers the leader between visits so Step 1 is skipped. */
+const LEADER_STORAGE_KEY = "activeLeader";
+
 const EMPTY_FORM = {
   name: "",
   phone: "",
@@ -43,6 +46,30 @@ function initials(name: string) {
     .join("");
 }
 
+function readStoredLeader(): string {
+  try {
+    return window.localStorage.getItem(LEADER_STORAGE_KEY)?.trim() ?? "";
+  } catch {
+    return "";
+  }
+}
+
+function storeLeader(name: string) {
+  try {
+    window.localStorage.setItem(LEADER_STORAGE_KEY, name);
+  } catch {
+    /* private mode — the flow still works, it just forgets next time */
+  }
+}
+
+function clearStoredLeader() {
+  try {
+    window.localStorage.removeItem(LEADER_STORAGE_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
 export default function AddStudentDrawer({
   isOpen,
   onClose,
@@ -57,14 +84,14 @@ export default function AddStudentDrawer({
   const [leaders, setLeaders] = useState<{ id: string; name: string }[]>([]);
   const [leadersLoading, setLeadersLoading] = useState(true);
 
-  // Reset the flow whenever the modal is opened.
+  // Reset the form whenever the modal opens. A remembered leader skips Step 1.
   useEffect(() => {
-    if (isOpen) {
-      setStep(1);
-      setLeader("");
-      setError("");
-      setFormData(EMPTY_FORM);
-    }
+    if (!isOpen) return;
+    const remembered = readStoredLeader();
+    setError("");
+    setFormData(EMPTY_FORM);
+    setLeader(remembered);
+    setStep(remembered ? 2 : 1);
   }, [isOpen]);
 
   // Leaders come from the database, so a newly added team member shows up here
@@ -89,6 +116,18 @@ export default function AddStudentDrawer({
     };
   }, []);
 
+  // A remembered leader may have been renamed or deleted since last time.
+  // Fall back to Step 1 instead of saving under a name that no longer exists.
+  useEffect(() => {
+    if (!isOpen || leadersLoading || leaders.length === 0 || !leader) return;
+    const stillExists = leaders.some((l) => l.name === leader);
+    if (!stillExists) {
+      clearStoredLeader();
+      setLeader("");
+      setStep(1);
+    }
+  }, [isOpen, leadersLoading, leaders, leader]);
+
   // Lock background scroll + close on Escape.
   useEffect(() => {
     if (!isOpen) return;
@@ -103,6 +142,19 @@ export default function AddStudentDrawer({
       window.removeEventListener("keydown", onKey);
     };
   }, [isOpen, onClose]);
+
+  const chooseLeader = (name: string) => {
+    setLeader(name);
+    storeLeader(name);
+    setStep(2);
+  };
+
+  const changeLeader = () => {
+    clearStoredLeader();
+    setLeader("");
+    setError("");
+    setStep(1);
+  };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -119,9 +171,10 @@ export default function AddStudentDrawer({
       const data = await res.json();
 
       if (data.success) {
+        // Keep the leader remembered: the next student is usually added by
+        // the same person.
         setFormData(EMPTY_FORM);
-        setStep(1);
-        setLeader("");
+        setStep(2);
         onClose();
         onStudentAdded(); // Update the dashboard state immediately
         router.refresh(); // Also invalidate the App Router cache
@@ -208,10 +261,7 @@ export default function AddStudentDrawer({
                 leaders.map((l) => (
                   <button
                     key={l.id}
-                    onClick={() => {
-                      setLeader(l.name);
-                      setStep(2);
-                    }}
+                    onClick={() => chooseLeader(l.name)}
                     className="group flex items-center gap-2.5 rounded-[18px] border border-[#141428]/[0.07] bg-[#F6F5F2] p-2.5 text-left transition-all hover:-translate-y-px hover:border-[#0F766E] hover:bg-[#0F766E]/5 hover:shadow-sm md:rounded-2xl md:border-slate-200 md:bg-slate-50 md:p-3"
                   >
                     <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#0F766E]/10 text-[11px] font-bold text-[#0F766E] md:h-9 md:w-9 md:text-xs">
@@ -230,7 +280,7 @@ export default function AddStudentDrawer({
         {/* STEP 2 — STUDENT DETAILS */}
         {step === 2 && (
           <form onSubmit={handleSave} className="mt-5">
-            <div className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2.5 text-sm text-slate-600">
+            <div className="flex items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2.5 text-sm text-slate-600">
               <span className="flex min-w-0 items-center gap-2">
                 <CheckCircle2 size={16} className="shrink-0 text-[#0F766E]" />
                 <span className="truncate">
@@ -239,10 +289,10 @@ export default function AddStudentDrawer({
               </span>
               <button
                 type="button"
-                onClick={() => setStep(1)}
+                onClick={changeLeader}
                 className="shrink-0 text-xs font-semibold uppercase tracking-wide text-[#0F766E] hover:underline"
               >
-                Change
+                Change Leader
               </button>
             </div>
 
@@ -349,7 +399,7 @@ export default function AddStudentDrawer({
             <div className="mt-6 flex gap-3">
               <button
                 type="button"
-                onClick={() => setStep(1)}
+                onClick={changeLeader}
                 className="flex w-1/3 items-center justify-center gap-1 rounded-xl bg-slate-100 py-3.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-200"
               >
                 <ChevronLeft size={16} /> Back
