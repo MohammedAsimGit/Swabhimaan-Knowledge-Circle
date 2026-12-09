@@ -170,11 +170,18 @@ export default function StudentTable({
             </thead>
             <tbody>
               {loading ? (
-                <tr>
-                  <td colSpan={6} className="py-8 text-center text-slate-500">
-                    Loading...
-                  </td>
-                </tr>
+                Array.from({ length: 6 }).map((_, row) => (
+                  <tr key={row} className="border-b border-slate-50 last:border-0">
+                    {Array.from({ length: 6 }).map((__, cell) => (
+                      <td key={cell} className="px-6 py-4">
+                        <div
+                          className="h-3.5 animate-pulse rounded bg-slate-200/70"
+                          style={{ width: cell === 0 ? "70%" : "55%" }}
+                        />
+                      </td>
+                    ))}
+                  </tr>
+                ))
               ) : filteredStudents.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-8 text-center text-slate-500">
@@ -247,7 +254,14 @@ export default function StudentTable({
         {/* MOBILE — one thin row per student, tap to expand */}
         <div className="flex flex-col gap-1.5 p-0 pt-1 md:hidden">
           {loading ? (
-            <div className="py-4 text-center text-sm text-slate-500">Loading...</div>
+            Array.from({ length: 6 }).map((_, index) => (
+              <div key={index} className="rounded-[18px] bg-white px-3.5 py-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="h-3.5 w-32 animate-pulse rounded bg-[#141428]/10" />
+                  <div className="h-4 w-12 animate-pulse rounded-full bg-[#141428]/10" />
+                </div>
+              </div>
+            ))
           ) : filteredStudents.length === 0 ? (
             <div className="rounded-[22px] bg-white p-6 text-center text-[13px] text-[#141428]/45">
               {total === 0

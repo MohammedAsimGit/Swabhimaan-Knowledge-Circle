@@ -30,6 +30,12 @@ const StudentSchema = new Schema<IStudent>(
   { timestamps: true }
 );
 
+// Indexes for the queries this app runs most: duplicate-phone checks,
+// grouping by leader, and the newest-first list.
+StudentSchema.index({ phone: 1 });
+StudentSchema.index({ addedByLeader: 1 });
+StudentSchema.index({ createdAt: -1 });
+
 const Student: Model<IStudent> =
   mongoose.models.Student || mongoose.model<IStudent>("Student", StudentSchema);
 

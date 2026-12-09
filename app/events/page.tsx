@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
+import useSWR from "swr";
+import { fetcher } from "@/lib/fetcher";
 import {
   Calendar,
   Clock,
@@ -60,9 +62,24 @@ function formatDate(value: string) {
 }
 
 export default function EventsPage() {
-  const [events, setEvents] = useState<EventItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const {
+    data: eventsData,
+    isLoading,
+    error: fetchError,
+    mutate: mutateEvents,
+  } = useSWR<{ success: boolean; data: EventItem[]; error?: string }>(
+    "/api/events",
+    fetcher,
+    { keepPreviousData: true, revalidateOnFocus: true }
+  );
+
+  const events = eventsData?.data ?? [];
+  const loading = isLoading && !eventsData;
+  const error = fetchError
+    ? "Network error — could not reach the server."
+    : eventsData && !eventsData.success
+      ? eventsData.error ?? "Failed to load events"
+      : "";
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -70,27 +87,6 @@ export default function EventsPage() {
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
   const [deletingId, setDeletingId] = useState<string | null>(null);
-
-  const fetchEvents = useCallback(async () => {
-    try {
-      const res = await fetch("/api/events", { cache: "no-store" });
-      const data = await res.json();
-      if (data.success) {
-        setEvents(data.data);
-        setError("");
-      } else {
-        setError(data.error ?? "Failed to load events");
-      }
-    } catch {
-      setError("Network error — could not reach the server.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchEvents();
-  }, [fetchEvents]);
 
   const openCreate = () => {
     setEditingId(null);
@@ -130,7 +126,7 @@ export default function EventsPage() {
         setIsModalOpen(false);
         setForm(EMPTY_FORM);
         setEditingId(null);
-        await fetchEvents();
+        await mutateEvents();
       } else {
         setFormError(data.error ?? "Failed to save event");
       }
@@ -154,7 +150,7 @@ export default function EventsPage() {
       const res = await fetch(`/api/events/${event.id}`, { method: "DELETE" });
       const data = await res.json();
       if (data.success) {
-        await fetchEvents();
+        await mutateEvents();
       } else {
         window.alert(data.error ?? "Failed to delete event");
       }

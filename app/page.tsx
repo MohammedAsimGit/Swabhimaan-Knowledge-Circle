@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
+import useSWR from "swr";
+import Skeleton from "@/components/Skeleton";
+import { fetcher } from "@/lib/fetcher";
 import {
   ArrowRight,
   Calendar,
@@ -53,30 +55,16 @@ function daysUntil(value: string) {
 }
 
 export default function WelcomePage() {
-  const [event, setEvent] = useState<ActiveEvent | null>(null);
-  const [loaded, setLoaded] = useState(false);
-
   // The featured event comes from the database, so the home page follows
   // whatever is marked "Show on Home Screen" on the Events page.
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const res = await fetch("/api/events?active=true", { cache: "no-store" });
-        const data = await res.json();
-        if (!cancelled && data.success && Array.isArray(data.data)) {
-          setEvent(data.data[0] ?? null);
-        }
-      } catch (error) {
-        if (!cancelled) console.error("Failed to load the active event", error);
-      } finally {
-        if (!cancelled) setLoaded(true);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const { data, isLoading } = useSWR<{ success: boolean; data: ActiveEvent[] }>(
+    "/api/events?active=true",
+    fetcher,
+    { keepPreviousData: true }
+  );
+
+  const event = data?.data?.[0] ?? null;
+  const loaded = !isLoading;
 
   const title = event?.title ?? (loaded ? "No active event currently." : "Loading event…");
   const dateLabel = event ? formatDate(event.date) : "Date to be announced";
@@ -113,9 +101,16 @@ export default function WelcomePage() {
               <Sparkles size={12} /> {dateLabel}
             </span>
 
-            <h1 className="mt-4 text-[32px] font-bold leading-[0.98] tracking-[-0.035em]">
-              {title}
-            </h1>
+            {isLoading ? (
+              <div className="mt-4 flex flex-col gap-2.5">
+                <Skeleton className="h-9 w-4/5" />
+                <Skeleton className="h-9 w-3/5" />
+              </div>
+            ) : (
+              <h1 className="mt-4 text-[32px] font-bold leading-[0.98] tracking-[-0.035em]">
+                {title}
+              </h1>
+            )}
 
             <p className="mt-2.5 text-[12.5px] font-semibold text-[#141428]/55">
               Think Bigger. Learn Smarter. Lead Better.
@@ -231,9 +226,16 @@ export default function WelcomePage() {
               Knowledge Movement
             </span>
 
-            <h1 className="mt-5 max-w-3xl text-3xl font-bold uppercase leading-[1.1] tracking-tight sm:text-4xl lg:text-5xl">
-              {title}
-            </h1>
+            {isLoading ? (
+              <div className="mt-5 flex max-w-3xl flex-col gap-3">
+                <Skeleton className="h-10 w-3/4" />
+                <Skeleton className="h-10 w-1/2" />
+              </div>
+            ) : (
+              <h1 className="mt-5 max-w-3xl text-3xl font-bold uppercase leading-[1.1] tracking-tight sm:text-4xl lg:text-5xl">
+                {title}
+              </h1>
+            )}
 
             <p className="mt-3 text-base font-semibold text-[#F59E0B] sm:text-lg">
               Think Bigger. Learn Smarter. Lead Better.

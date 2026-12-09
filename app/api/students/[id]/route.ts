@@ -1,12 +1,11 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import {
   DuplicatePhoneError,
   ValidationError,
   deleteStudent,
   updateStudent,
 } from "@/lib/store";
-
-export const dynamic = "force-dynamic";
 
 // UPDATE A STUDENT (PUT)
 export async function PUT(req: Request, { params }: { params: { id: string } }) {
@@ -21,6 +20,7 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
       );
     }
 
+    revalidatePath("/api/students");
     return NextResponse.json({ success: true, data: updatedStudent });
   } catch (error: any) {
     if (error?.code === 11000 || error instanceof DuplicatePhoneError) {
@@ -60,6 +60,7 @@ export async function DELETE(_req: Request, { params }: { params: { id: string }
       );
     }
 
+    revalidatePath("/api/students");
     return NextResponse.json({
       success: true,
       message: "Student deleted successfully",

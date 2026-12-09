@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { EventValidationError, deleteEvent, updateEvent } from "@/lib/eventStore";
-
-export const dynamic = "force-dynamic";
 
 // UPDATE AN EVENT (PUT) — setting isActive clears the flag on every other event.
 export async function PUT(req: Request, { params }: { params: { id: string } }) {
@@ -16,6 +15,8 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
       );
     }
 
+    revalidateTag("events");
+    revalidatePath("/api/events");
     return NextResponse.json({ success: true, data: event });
   } catch (error: any) {
     if (error instanceof EventValidationError) {
@@ -45,6 +46,8 @@ export async function DELETE(_req: Request, { params }: { params: { id: string }
       );
     }
 
+    revalidateTag("events");
+    revalidatePath("/api/events");
     return NextResponse.json({
       success: true,
       message: "Event deleted successfully",

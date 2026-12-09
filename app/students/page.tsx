@@ -1,41 +1,42 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
+import useSWR from "swr";
 import { CheckCircle2, Download, HelpCircle, Search, UserPlus, Users } from "lucide-react";
 import AddStudentDrawer from "@/components/AddStudentDrawer";
+import Skeleton from "@/components/Skeleton";
 import StudentTable, { type Student } from "@/components/StudentTable";
+import { fetcher } from "@/lib/fetcher";
 
 function iconForLeader(name: string) {
   return name.charAt(0).toUpperCase();
 }
 
 export default function StudentsPage() {
-  const [students, setStudents] = useState<Student[]>([]);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [leaderCount, setLeaderCount] = useState(0);
   const [searchTerm, setSearchTerm] = useState("");
 
-  const fetchData = useCallback(async () => {
-    try {
-      const [studentsRes, leadersRes] = await Promise.all([
-        fetch("/api/students", { cache: "no-store" }),
-        fetch("/api/leaders", { cache: "no-store" }),
-      ]);
-      const data = await studentsRes.json();
-      const leadersData = await leadersRes.json();
-      if (data.success) setStudents(data.data);
-      if (leadersData.success) setLeaderCount(leadersData.data.length);
-    } catch (error) {
-      console.error("Failed to fetch students", error);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  // SWR shows cached data at once, then refreshes it in the background.
+  const {
+    data: studentsData,
+    isLoading: studentsLoading,
+    mutate: mutateStudents,
+  } = useSWR<{ success: boolean; data: Student[] }>("/api/students", fetcher, {
+    keepPreviousData: true,
+    revalidateOnFocus: true,
+  });
+  const { data: leadersResponse, mutate: mutateLeaders } = useSWR<{
+    success: boolean;
+    data: unknown[];
+  }>("/api/leaders", fetcher);
 
-  useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+  const students = studentsData?.data ?? [];
+  const leaderCount = leadersResponse?.data?.length ?? 0;
+  const loading = studentsLoading && !studentsData;
+
+  const refresh = useCallback(async () => {
+    await Promise.all([mutateStudents(), mutateLeaders()]);
+  }, [mutateStudents, mutateLeaders]);
 
   const total = students.length;
   const confirmed100 = students.filter((s) => s.status === "100%").length;
@@ -195,9 +196,9 @@ export default function StudentsPage() {
         </div>
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 md:gap-4 lg:grid-cols-4">
           {loading ? (
-            <div className="col-span-full rounded-[20px] bg-white p-6 text-center text-sm text-slate-500 shadow-sm">
-              Loading...
-            </div>
+            Array.from({ length: 4 }).map((_, index) => (
+              <Skeleton key={index} className="h-[58px] md:h-[86px]" />
+            ))
           ) : leaderEntries.length === 0 ? (
             <div className="col-span-full rounded-[20px] bg-white p-6 text-center text-sm text-slate-500 shadow-sm">
               No students added yet.
@@ -231,7 +232,7 @@ export default function StudentsPage() {
       {/* MASTER LIST — table on desktop, thin expandable rows on mobile */}
       <StudentTable
         students={students}
-        onRefresh={fetchData}
+        onRefresh={refresh}
         loading={loading}
         searchTerm={searchTerm}
       />
@@ -239,7 +240,7 @@ export default function StudentsPage() {
       <AddStudentDrawer
         isOpen={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}
-        onStudentAdded={fetchData}
+        onStudentAdded={refresh}
       />
     </div>
   );

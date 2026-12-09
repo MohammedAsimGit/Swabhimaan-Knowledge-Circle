@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import {
   DuplicatePhoneError,
   ValidationError,
@@ -6,7 +7,9 @@ import {
   getStudents,
 } from "@/lib/store";
 
-export const dynamic = "force-dynamic";
+// Cache the list for 10 seconds. The first request in that window hits
+// MongoDB; the rest are served from the route cache.
+export const revalidate = 10;
 
 export async function GET() {
   try {
@@ -25,6 +28,8 @@ export async function POST(req: Request) {
   try {
     const body = await req.json();
     const newStudent = await createStudent(body);
+    // Drop the cached list so the new student shows up at once.
+    revalidatePath("/api/students");
     return NextResponse.json({ success: true, data: newStudent }, { status: 201 });
   } catch (error: any) {
     // Catch the MongoDB Duplicate Key Error (code 11000)
