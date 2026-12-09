@@ -10,6 +10,7 @@ import {
   ChevronLeft,
   Loader2,
   Phone,
+  Plus,
   UserPlus,
   X,
 } from "lucide-react";
@@ -81,6 +82,8 @@ export default function AddStudentDrawer({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [formData, setFormData] = useState(EMPTY_FORM);
+  /** Referred friends need a name only — no phone number. */
+  const [referrals, setReferrals] = useState([{ name: "" }]);
   const [leaders, setLeaders] = useState<{ id: string; name: string }[]>([]);
   const [leadersLoading, setLeadersLoading] = useState(true);
 
@@ -90,6 +93,7 @@ export default function AddStudentDrawer({
     const remembered = readStoredLeader();
     setError("");
     setFormData(EMPTY_FORM);
+    setReferrals([{ name: "" }]);
     setLeader(remembered);
     setStep(remembered ? 2 : 1);
   }, [isOpen]);
@@ -156,16 +160,38 @@ export default function AddStudentDrawer({
     setStep(1);
   };
 
+  const updateReferral = (index: number, name: string) => {
+    setReferrals((current) =>
+      current.map((entry, i) => (i === index ? { name } : entry))
+    );
+  };
+
+  const addReferral = () => {
+    setReferrals((current) => [...current, { name: "" }]);
+  };
+
+  const removeReferral = (index: number) => {
+    setReferrals((current) => current.filter((_, i) => i !== index));
+  };
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError("");
 
+    const cleanReferrals = referrals
+      .map((entry) => ({ name: entry.name.trim() }))
+      .filter((entry) => entry.name.length > 0);
+
     try {
       const res = await fetch("/api/students", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...formData, addedByLeader: leader }),
+        body: JSON.stringify({
+          ...formData,
+          addedByLeader: leader,
+          referrals: cleanReferrals,
+        }),
       });
 
       const data = await res.json();
@@ -174,6 +200,7 @@ export default function AddStudentDrawer({
         // Keep the leader remembered: the next student is usually added by
         // the same person.
         setFormData(EMPTY_FORM);
+        setReferrals([{ name: "" }]);
         setStep(2);
         onClose();
         onStudentAdded(); // Update the dashboard state immediately
@@ -392,6 +419,46 @@ export default function AddStudentDrawer({
                 >
                   50/50 Chance
                 </button>
+              </div>
+            </div>
+
+            {/* REFERRED FRIENDS — names only, saved inside this student's record */}
+            <div className="mt-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className={LABEL_CLASS}>Referred friends</span>
+                <button
+                  type="button"
+                  onClick={addReferral}
+                  className="flex items-center gap-1 rounded-full bg-[#0F766E]/10 px-2.5 py-1 text-[11.5px] font-semibold text-[#0F766E] transition hover:bg-[#0F766E]/15"
+                >
+                  <Plus size={13} /> Add
+                </button>
+              </div>
+              <p className="mt-1 text-[11px] text-[#141428]/40 md:text-slate-400">
+                Names only. No phone number needed.
+              </p>
+              <div className="mt-2 flex flex-col gap-2">
+                {referrals.map((entry, index) => (
+                  <div key={index} className="flex items-center gap-2">
+                    <input
+                      value={entry.name}
+                      onChange={(e) => updateReferral(index, e.target.value)}
+                      aria-label={`Referred friend ${index + 1} name`}
+                      className={`${INPUT_CLASS} mt-0 flex-1`}
+                      placeholder="e.g. Amit"
+                    />
+                    {referrals.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => removeReferral(index)}
+                        aria-label={`Remove referred friend ${index + 1}`}
+                        className="shrink-0 rounded-xl bg-slate-100 p-2.5 text-slate-500 transition hover:bg-red-50 hover:text-red-600"
+                      >
+                        <X size={16} />
+                      </button>
+                    )}
+                  </div>
+                ))}
               </div>
             </div>
 

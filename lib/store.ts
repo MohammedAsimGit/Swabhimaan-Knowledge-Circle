@@ -6,6 +6,10 @@ import type { StudentStatus } from "./models/Student";
 
 export type { StudentStatus };
 
+export interface ReferralInput {
+  name: string;
+}
+
 export interface StudentInput {
   name: string;
   phone: string;
@@ -13,6 +17,8 @@ export interface StudentInput {
   degree: string;
   status: StudentStatus;
   addedByLeader: string;
+  /** Friends the student brings. Name only, no phone number. */
+  referrals: ReferralInput[];
 }
 
 export interface StudentRecord extends StudentInput {
@@ -87,8 +93,19 @@ function toRecord(doc: any): StudentRecord {
     degree: doc.degree,
     status: doc.status,
     addedByLeader: doc.addedByLeader,
+    referrals: parseReferrals(doc.referrals),
     createdAt: new Date(doc.createdAt ?? Date.now()).toISOString(),
   };
+}
+
+/** Keep only referral names that are not empty. */
+export function parseReferrals(value: any): ReferralInput[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((entry) => ({
+      name: String(entry?.name ?? (typeof entry === "string" ? entry : "")).trim(),
+    }))
+    .filter((entry) => entry.name.length > 0);
 }
 
 export function validateStudentInput(body: any): StudentInput {
@@ -98,6 +115,7 @@ export function validateStudentInput(body: any): StudentInput {
   const degree = String(body?.degree ?? "").trim();
   const status = body?.status === "50/50" ? "50/50" : "100%";
   const addedByLeader = String(body?.addedByLeader ?? "").trim();
+  const referrals = parseReferrals(body?.referrals);
 
   if (!name) throw new ValidationError("Student name is required.");
   if (!/^\d{10}$/.test(phone))
@@ -106,7 +124,7 @@ export function validateStudentInput(body: any): StudentInput {
   if (!degree) throw new ValidationError("Degree is required.");
   if (!addedByLeader) throw new ValidationError("Select the leader who is adding this student.");
 
-  return { name, phone, class: className, degree, status, addedByLeader };
+  return { name, phone, class: className, degree, status, addedByLeader, referrals };
 }
 
 /* -------------------------------------------------------------------------- */

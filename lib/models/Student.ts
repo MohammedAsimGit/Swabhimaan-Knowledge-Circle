@@ -2,6 +2,10 @@ import mongoose, { Schema, Document, Model } from "mongoose";
 
 export type StudentStatus = "100%" | "50/50";
 
+export interface IReferral {
+  name: string;
+}
+
 export interface IStudent extends Document {
   name: string;
   phone: string;
@@ -9,6 +13,8 @@ export interface IStudent extends Document {
   degree: string;
   status: StudentStatus;
   addedByLeader: string;
+  /** Friends the main student brings. Names only — no phone numbers. */
+  referrals: IReferral[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -26,6 +32,11 @@ const StudentSchema = new Schema<IStudent>(
       default: "100%",
     },
     addedByLeader: { type: String, required: true, trim: true },
+    referrals: [
+      {
+        name: { type: String, required: true, trim: true },
+      },
+    ],
   },
   { timestamps: true }
 );

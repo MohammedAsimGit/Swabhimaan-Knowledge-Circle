@@ -18,6 +18,8 @@ export interface Student {
   degree: string;
   status: "100%" | "50/50";
   addedByLeader: string;
+  /** Friends this student brings. Stored inside this record, not as new records. */
+  referrals?: { name: string }[];
   createdAt?: string;
 }
 
@@ -70,7 +72,8 @@ export default function StudentTable({
     (s) =>
       s.name.toLowerCase().includes(query) ||
       s.phone.includes(query) ||
-      s.addedByLeader.toLowerCase().includes(query)
+      s.addedByLeader.toLowerCase().includes(query) ||
+      (s.referrals ?? []).some((r) => r.name.toLowerCase().includes(query))
   );
 
   /* ------------------------------ delete ------------------------------ */
@@ -196,7 +199,15 @@ export default function StudentTable({
                     key={s.id}
                     className="border-b border-slate-50 transition-colors last:border-0 hover:bg-slate-50/50"
                   >
-                    <td className="px-6 py-4 font-semibold text-[#0F172A]">{s.name}</td>
+                    <td className="px-6 py-4">
+                      <div className="font-semibold text-[#0F172A]">{s.name}</div>
+                      {s.referrals && s.referrals.length > 0 && (
+                        <div className="mt-1 inline-flex rounded-full bg-[#0F766E]/10 px-2 py-0.5 text-[11px] font-semibold text-[#0F766E]">
+                          + {s.referrals.length} Referred{" "}
+                          {s.referrals.length === 1 ? "Friend" : "Friends"}
+                        </div>
+                      )}
+                    </td>
                     <td className="px-6 py-4 text-slate-600">{s.phone}</td>
                     <td className="px-6 py-4 text-slate-600">
                       <span className="rounded-md bg-slate-100 px-2 py-1 text-xs font-medium">
@@ -287,8 +298,15 @@ export default function StudentTable({
                     aria-label={`${open ? "Hide" : "Show"} details for ${s.name}`}
                     className="flex w-full items-center justify-between gap-2 px-3.5 py-3 text-left"
                   >
-                    <span className="min-w-0 truncate text-[13.5px] font-semibold text-[#141428]">
-                      {s.name}
+                    <span className="flex min-w-0 items-center gap-1.5">
+                      <span className="truncate text-[13.5px] font-semibold text-[#141428]">
+                        {s.name}
+                      </span>
+                      {s.referrals && s.referrals.length > 0 && (
+                        <span className="shrink-0 rounded-full bg-[#0F766E]/10 px-1.5 py-0.5 text-[10px] font-bold text-[#0F766E]">
+                          +{s.referrals.length}
+                        </span>
+                      )}
                     </span>
                     <span className="flex shrink-0 items-center gap-2">
                       <span
@@ -331,6 +349,25 @@ export default function StudentTable({
                             Added by {s.addedByLeader}
                           </span>
                         </div>
+
+                        {s.referrals && s.referrals.length > 0 && (
+                          <div className="rounded-xl bg-[#141428]/[0.03] p-2.5">
+                            <p className="text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#141428]/40">
+                              Referred by {s.name}
+                            </p>
+                            <ul className="mt-1.5 flex flex-col gap-1">
+                              {s.referrals.map((r, index) => (
+                                <li
+                                  key={`${r.name}-${index}`}
+                                  className="flex items-center gap-1.5 text-[12px] font-medium text-[#141428]/70"
+                                >
+                                  <span className="h-1 w-1 rounded-full bg-[#0F766E]" />
+                                  {r.name}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
 
                         <div className="mt-1 flex items-center gap-2 border-t border-[#141428]/[0.06] pt-2.5">
                           <button

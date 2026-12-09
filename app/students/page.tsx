@@ -38,17 +38,25 @@ export default function StudentsPage() {
     await Promise.all([mutateStudents(), mutateLeaders()]);
   }, [mutateStudents, mutateLeaders]);
 
-  const total = students.length;
+  // A referral is a real person at the event, so it counts in the totals.
+  const referralCount = (s: Student) => s.referrals?.length ?? 0;
+  const total = students.reduce((acc, s) => acc + 1 + referralCount(s), 0);
   const confirmed100 = students.filter((s) => s.status === "100%").length;
   const confirmed50 = students.filter((s) => s.status === "50/50").length;
 
-  const leadersData = students.reduce<Record<string, Student[]>>((acc, student) => {
-    const leader = student.addedByLeader;
-    if (!acc[leader]) acc[leader] = [];
-    acc[leader].push(student);
-    return acc;
-  }, {});
-  const leaderEntries = Object.entries(leadersData).sort((a, b) => b[1].length - a[1].length);
+  const leadersData = students.reduce<Record<string, { mob: number; main: number }>>(
+    (acc, student) => {
+      const leader = student.addedByLeader;
+      if (!acc[leader]) acc[leader] = { mob: 0, main: 0 };
+      acc[leader].main += 1;
+      acc[leader].mob += 1 + referralCount(student);
+      return acc;
+    },
+    {}
+  );
+  const leaderEntries = Object.entries(leadersData).sort(
+    (a, b) => b[1].mob - a[1].mob
+  );
 
   const exportToCSV = () => {
     if (students.length === 0) {
@@ -207,7 +215,7 @@ export default function StudentsPage() {
               No students added yet.
             </div>
           ) : (
-            leaderEntries.map(([leader, leaderStudents]) => (
+            leaderEntries.map(([leader, leaderStats]) => (
               <div
                 key={leader}
                 className="flex min-w-[150px] shrink-0 snap-start items-center justify-between gap-2 rounded-[20px] border border-[#141428]/[0.06] bg-white p-3 shadow-[0_10px_25px_-24px_rgba(15,23,42,0.8)] md:min-w-0 md:shrink md:gap-3 md:rounded-2xl md:border-slate-100 md:p-5 md:shadow-sm"
@@ -220,11 +228,17 @@ export default function StudentsPage() {
                     <h4 className="truncate text-[12.5px] font-bold text-[#141428] md:text-base md:text-[#0F172A]">
                       {leader}
                     </h4>
-                    <p className="hidden text-xs text-slate-500 md:block">Students</p>
+                    <p className="hidden text-xs text-slate-500 md:block">
+                      {leaderStats.main}{" "}
+                      {leaderStats.main === 1 ? "student" : "students"}
+                      {leaderStats.mob > leaderStats.main
+                        ? ` + ${leaderStats.mob - leaderStats.main} referred`
+                        : ""}
+                    </p>
                   </div>
                 </div>
                 <div className="shrink-0 rounded-lg bg-[#0F766E]/10 px-2 py-0.5 text-[15px] font-bold text-[#0F766E] md:rounded-xl md:px-4 md:py-2 md:text-xl">
-                  {leaderStudents.length}
+                  {leaderStats.mob}
                 </div>
               </div>
             ))
