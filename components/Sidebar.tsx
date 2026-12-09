@@ -40,7 +40,7 @@ export default function Sidebar() {
             className="flex min-w-0 items-center gap-2.5"
           >
             <img
-              src="/logo.svg"
+              src="/swabhimaan.jpg"
               alt=""
               aria-hidden="true"
               className="h-10 w-10 shrink-0 rounded-full ring-1 ring-[#0B4F4C]/15"
@@ -82,7 +82,7 @@ export default function Sidebar() {
           className="hidden flex-col items-center border-b border-slate-700 pb-6 pt-2 text-center md:flex"
         >
           <img
-            src="/logo.svg"
+            src="/swabhimaan.jpg"
             alt="Swabhimaan Knowledge Circle"
             className="mb-3 h-16 w-16 rounded-full shadow-lg ring-2 ring-[#F2A541]/35"
           />
