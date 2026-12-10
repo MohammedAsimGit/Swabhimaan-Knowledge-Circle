@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import Sidebar from "@/components/Sidebar";
+import AppShell from "@/components/AppShell";
 
 export const metadata: Metadata = {
   title: "Swabhimaan CRM — Knowledge Circle",
@@ -14,10 +14,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="bg-[#F6F5F2] md:bg-[#E5E7EB]">
-        <div className="flex h-[100dvh] flex-col overflow-hidden bg-[#F6F5F2] md:flex-row md:gap-5 md:bg-[#E5E7EB] md:p-6">
-          <Sidebar />
-          <main className="min-h-0 flex-1 overflow-y-auto">{children}</main>
-        </div>
+        <AppShell>{children}</AppShell>
       </body>
     </html>
   );

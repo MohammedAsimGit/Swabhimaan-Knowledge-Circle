@@ -1,9 +1,19 @@
 import { NextResponse } from "next/server";
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 import { EventValidationError, deleteEvent, updateEvent } from "@/lib/eventStore";
 
 // UPDATE AN EVENT (PUT) — setting isActive clears the flag on every other event.
 export async function PUT(req: Request, { params }: { params: { id: string } }) {
+  const session = await getServerSession(authOptions);
+  if (!session) {
+    return NextResponse.json(
+      { success: false, error: "Unauthorized" },
+      { status: 401 }
+    );
+  }
+
   try {
     const body = await req.json();
     const event = await updateEvent(params.id, body);
@@ -15,7 +25,6 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
       );
     }
 
-    revalidateTag("events");
     revalidatePath("/api/events");
     return NextResponse.json({ success: true, data: event });
   } catch (error: any) {
@@ -36,6 +45,14 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
 
 // DELETE AN EVENT (DELETE)
 export async function DELETE(_req: Request, { params }: { params: { id: string } }) {
+  const session = await getServerSession(authOptions);
+  if (!session) {
+    return NextResponse.json(
+      { success: false, error: "Unauthorized" },
+      { status: 401 }
+    );
+  }
+
   try {
     const deleted = await deleteEvent(params.id);
 
@@ -46,7 +63,6 @@ export async function DELETE(_req: Request, { params }: { params: { id: string }
       );
     }
 
-    revalidateTag("events");
     revalidatePath("/api/events");
     return NextResponse.json({
       success: true,

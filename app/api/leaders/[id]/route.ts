@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 import {
   DuplicateLeaderError,
   LeaderValidationError,
@@ -10,6 +12,14 @@ export const dynamic = "force-dynamic";
 
 // UPDATE A LEADER (PUT) — renames their students when the name changes.
 export async function PUT(req: Request, { params }: { params: { id: string } }) {
+  const session = await getServerSession(authOptions);
+  if (!session) {
+    return NextResponse.json(
+      { success: false, error: "Unauthorized" },
+      { status: 401 }
+    );
+  }
+
   try {
     const body = await req.json();
     const result = await updateLeader(params.id, body);
@@ -51,6 +61,14 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
 
 // DELETE A LEADER (DELETE) — students are kept and reassigned, never deleted.
 export async function DELETE(_req: Request, { params }: { params: { id: string } }) {
+  const session = await getServerSession(authOptions);
+  if (!session) {
+    return NextResponse.json(
+      { success: false, error: "Unauthorized" },
+      { status: 401 }
+    );
+  }
+
   try {
     const result = await deleteLeader(params.id);
 

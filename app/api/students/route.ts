@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 import {
   DuplicatePhoneError,
   ValidationError,
@@ -7,11 +9,18 @@ import {
   getStudents,
 } from "@/lib/store";
 
-// Cache the list for 10 seconds. The first request in that window hits
-// MongoDB; the rest are served from the route cache.
-export const revalidate = 10;
+// The session check reads cookies, so this route is dynamic.
+export const dynamic = "force-dynamic";
 
 export async function GET() {
+  const session = await getServerSession(authOptions);
+  if (!session) {
+    return NextResponse.json(
+      { success: false, error: "Unauthorized" },
+      { status: 401 }
+    );
+  }
+
   try {
     const students = await getStudents();
     return NextResponse.json({ success: true, data: students });
@@ -25,6 +34,14 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  const session = await getServerSession(authOptions);
+  if (!session) {
+    return NextResponse.json(
+      { success: false, error: "Unauthorized" },
+      { status: 401 }
+    );
+  }
+
   try {
     const body = await req.json();
     const newStudent = await createStudent(body);

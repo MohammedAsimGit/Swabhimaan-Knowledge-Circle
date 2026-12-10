@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { signOut } from "next-auth/react";
 import {
   CalendarDays,
   LayoutDashboard,
+  LogOut,
   UserCog,
   Users,
 } from "lucide-react";
@@ -71,6 +73,14 @@ export default function Sidebar() {
             >
               <CalendarDays size={16} />
             </Link>
+            <button
+              type="button"
+              onClick={() => signOut({ callbackUrl: "/login" })}
+              aria-label="Log out"
+              className="grid h-9 w-9 place-items-center rounded-full bg-[#141428]/[0.05] text-[#141428]/60 transition active:scale-95"
+            >
+              <LogOut size={16} />
+            </button>
           </div>
         </div>
       </header>
@@ -123,6 +133,15 @@ export default function Sidebar() {
             {EVENT_DATE_LABEL} · {daysToEvent()} days to go
           </p>
         </div>
+
+        <button
+          type="button"
+          onClick={() => signOut({ callbackUrl: "/login" })}
+          className="mt-3 flex items-center gap-3 rounded-xl border border-slate-700 px-4 py-3 text-sm font-semibold text-slate-300 transition hover:border-red-400/40 hover:bg-white/5 hover:text-white"
+        >
+          <LogOut size={18} />
+          Log Out
+        </button>
       </aside>
 
       <MobileNav />
