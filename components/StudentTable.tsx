@@ -30,6 +30,8 @@ type EditForm = {
   degree: string;
   status: "100%" | "50/50";
   addedByLeader: string;
+  /** Referred friends, name only. Stored inside this student record. */
+  referrals: string[];
 };
 
 const EMPTY_EDIT: EditForm = {
@@ -39,6 +41,7 @@ const EMPTY_EDIT: EditForm = {
   degree: "",
   status: "100%",
   addedByLeader: "",
+  referrals: [],
 };
 
 function iconForLeader(name: string) {
@@ -113,8 +116,28 @@ export default function StudentTable({
       degree: student.degree,
       status: student.status,
       addedByLeader: student.addedByLeader,
+      referrals: (student.referrals ?? []).map((r) => r.name),
     });
     setEditError("");
+  };
+
+  const updateEditReferral = (index: number, value: string) => {
+    setEditFormData((prev) => {
+      const next = [...prev.referrals];
+      next[index] = value;
+      return { ...prev, referrals: next };
+    });
+  };
+
+  const addEditReferral = () => {
+    setEditFormData((prev) => ({ ...prev, referrals: [...prev.referrals, ""] }));
+  };
+
+  const removeEditReferral = (index: number) => {
+    setEditFormData((prev) => ({
+      ...prev,
+      referrals: prev.referrals.filter((_, i) => i !== index),
+    }));
   };
 
   const handleUpdate = async (e: React.FormEvent) => {
@@ -127,7 +150,12 @@ export default function StudentTable({
       const res = await fetch(`/api/students/${editingStudent.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(editFormData),
+        body: JSON.stringify({
+          ...editFormData,
+          referrals: editFormData.referrals
+            .map((name) => ({ name: name.trim() }))
+            .filter((r) => r.name.length > 0),
+        }),
       });
       const data = await res.json();
 
@@ -409,7 +437,7 @@ export default function StudentTable({
             aria-modal="true"
             aria-label="Edit student"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
+            className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl"
           >
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-xl font-bold text-[#0F172A]">Edit Student</h2>
@@ -499,6 +527,48 @@ export default function StudentTable({
                   <option value="100%">100% Coming</option>
                   <option value="50/50">50/50 Chance</option>
                 </select>
+              </div>
+              <div>
+                <div className="flex items-center justify-between">
+                  <label className="text-sm font-semibold text-slate-700">
+                    Referred friends
+                  </label>
+                  <button
+                    type="button"
+                    onClick={addEditReferral}
+                    className="rounded-lg bg-[#0F766E]/10 px-2.5 py-1 text-xs font-bold text-[#0F766E] transition hover:bg-[#0F766E]/20"
+                  >
+                    + Add
+                  </button>
+                </div>
+                <p className="mt-0.5 text-[11px] text-slate-400">
+                  Names only. No phone number needed.
+                </p>
+                {editFormData.referrals.length === 0 ? (
+                  <p className="mt-2 text-xs text-slate-400">No referred friends yet.</p>
+                ) : (
+                  <div className="mt-2 flex flex-col gap-2">
+                    {editFormData.referrals.map((referral, index) => (
+                      <div key={index} className="flex items-center gap-2">
+                        <input
+                          value={referral}
+                          onChange={(e) => updateEditReferral(index, e.target.value)}
+                          placeholder="Referred friend name"
+                          aria-label={`Referred friend ${index + 1}`}
+                          className="w-full rounded-lg border border-slate-300 p-2 text-sm outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/20"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removeEditReferral(index)}
+                          aria-label={`Remove referred friend ${index + 1}`}
+                          className="shrink-0 rounded-lg p-2 text-slate-400 transition hover:bg-red-50 hover:text-red-600"
+                        >
+                          <X size={16} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
               <button
                 type="submit"
