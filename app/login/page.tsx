@@ -24,7 +24,11 @@ export default function LoginPage() {
 
     if (!result || result.error) {
       setLoading(false);
-      setError("Wrong email or password. Please try again.");
+      setError(
+        result?.error === "Configuration"
+          ? "The server is not set up yet. NEXTAUTH_SECRET and the admin email and password are missing."
+          : "Wrong email or password. Please try again."
+      );
       return;
     }
 

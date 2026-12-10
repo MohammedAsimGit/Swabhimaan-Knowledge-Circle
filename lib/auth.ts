@@ -21,6 +21,9 @@ async function passwordMatches(input: string) {
 }
 
 export const authOptions: NextAuthOptions = {
+  // In production NextAuth refuses to run without a secret. Vercel shows a
+  // "Server configuration" error when this value is missing.
+  secret: process.env.NEXTAUTH_SECRET,
   session: { strategy: "jwt", maxAge: 60 * 60 * 24 * 7 },
   pages: { signIn: "/login" },
   providers: [
