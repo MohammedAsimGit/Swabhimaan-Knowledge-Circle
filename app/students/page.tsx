@@ -64,10 +64,28 @@ export default function StudentsPage() {
       return;
     }
 
-    const headers = ["Name", "Phone", "Class", "Degree", "Status", "Added By"];
+    const headers = [
+      "Name",
+      "Phone",
+      "Class",
+      "Degree",
+      "Status",
+      "Added By",
+      "Referred Friends",
+      "Referred Count",
+    ];
     const escape = (value: string) => `"${String(value).replace(/"/g, '""')}"`;
     const csvData = students.map((s) =>
-      [s.name, s.phone, s.class, s.degree, s.status, s.addedByLeader]
+      [
+        s.name,
+        s.phone,
+        s.class,
+        s.degree,
+        s.status,
+        s.addedByLeader,
+        (s.referrals ?? []).map((r) => r.name).join("; "),
+        String(referralCount(s)),
+      ]
         .map(escape)
         .join(",")
     );
