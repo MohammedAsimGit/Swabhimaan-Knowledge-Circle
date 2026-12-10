@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { signIn } from "next-auth/react";
-import { Loader2, Lock, Mail, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, Loader2, Lock, Mail, ShieldCheck } from "lucide-react";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -100,15 +101,24 @@ export default function LoginPage() {
                 className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500"
               />
               <input
-                type="password"
+                type={showPassword ? "text" : "password"}
                 name="password"
                 autoComplete="current-password"
                 required
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 placeholder="••••••••"
-                className="h-12 w-full rounded-xl border border-white/10 bg-[#0B1120] pl-10 pr-3 text-sm text-white placeholder:text-slate-600 focus:border-[#F59E0B]/70 focus:outline-none focus:ring-2 focus:ring-[#F59E0B]/25"
+                className="h-12 w-full rounded-xl border border-white/10 bg-[#0B1120] pl-10 pr-11 text-sm text-white placeholder:text-slate-600 focus:border-[#F59E0B]/70 focus:outline-none focus:ring-2 focus:ring-[#F59E0B]/25"
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((value) => !value)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 transition hover:text-[#F59E0B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]/40"
+              >
+                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
             </span>
           </label>
 
