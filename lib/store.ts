@@ -8,6 +8,8 @@ export type { StudentStatus };
 
 export interface ReferralInput {
   name: string;
+  /** Marked on the Attendance page on event day. */
+  isPresent: boolean;
 }
 
 export interface StudentInput {
@@ -19,6 +21,8 @@ export interface StudentInput {
   addedByLeader: string;
   /** Friends the student brings. Name only, no phone number. */
   referrals: ReferralInput[];
+  /** Marked on the Attendance page on event day. */
+  isPresent: boolean;
 }
 
 export interface StudentRecord extends StudentInput {
@@ -94,16 +98,18 @@ function toRecord(doc: any): StudentRecord {
     status: doc.status,
     addedByLeader: doc.addedByLeader,
     referrals: parseReferrals(doc.referrals),
+    isPresent: Boolean(doc.isPresent),
     createdAt: new Date(doc.createdAt ?? Date.now()).toISOString(),
   };
 }
 
-/** Keep only referral names that are not empty. */
+/** Keep only referral names that are not empty, and keep their attendance mark. */
 export function parseReferrals(value: any): ReferralInput[] {
   if (!Array.isArray(value)) return [];
   return value
     .map((entry) => ({
       name: String(entry?.name ?? (typeof entry === "string" ? entry : "")).trim(),
+      isPresent: Boolean(entry?.isPresent),
     }))
     .filter((entry) => entry.name.length > 0);
 }
@@ -116,6 +122,7 @@ export function validateStudentInput(body: any): StudentInput {
   const status = body?.status === "50/50" ? "50/50" : "100%";
   const addedByLeader = String(body?.addedByLeader ?? "").trim();
   const referrals = parseReferrals(body?.referrals);
+  const isPresent = Boolean(body?.isPresent);
 
   if (!name) throw new ValidationError("Student name is required.");
   if (!/^\d{10}$/.test(phone))
@@ -124,7 +131,7 @@ export function validateStudentInput(body: any): StudentInput {
   if (!degree) throw new ValidationError("Degree is required.");
   if (!addedByLeader) throw new ValidationError("Select the leader who is adding this student.");
 
-  return { name, phone, class: className, degree, status, addedByLeader, referrals };
+  return { name, phone, class: className, degree, status, addedByLeader, referrals, isPresent };
 }
 
 /* -------------------------------------------------------------------------- */
@@ -240,6 +247,91 @@ export async function updateStudent(
     }
     throw error;
   }
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Attendance                                                                */
+/* -------------------------------------------------------------------------- */
+
+export interface AttendanceUpdate {
+  _id: string;
+  isPresent: boolean;
+  referrals?: { name?: string; isPresent?: boolean }[];
+}
+
+/**
+ * Mark who came to the event. A referral is matched by its position in the
+ * student's referral list, then by name as a fallback.
+ */
+export async function saveAttendance(
+  updates: AttendanceUpdate[]
+): Promise<number> {
+  let changed = 0;
+
+  if (!hasMongoUri) {
+    const records = await readFallback();
+    const now = new Date().toISOString();
+    const byId = new Map<string, FallbackRecord>();
+
+    for (const record of records) {
+      const update = updates.find((entry) => String(entry?._id) === record._id);
+      if (!update) {
+        byId.set(record._id, record);
+        continue;
+      }
+      const given = Array.isArray(update.referrals) ? update.referrals : [];
+      const referrals = (record.referrals ?? []).map((referral, index) => {
+        const match =
+          given[index] ?? given.find((entry) => entry?.name === referral.name);
+        return {
+          name: referral.name,
+          isPresent: match ? Boolean(match.isPresent) : referral.isPresent,
+        };
+      });
+      byId.set(record._id, {
+        ...record,
+        isPresent: Boolean(update.isPresent),
+        referrals,
+        updatedAt: now,
+      });
+      changed += 1;
+    }
+
+    if (changed) await writeFallback(records.map((r) => byId.get(r._id) ?? r));
+    return changed;
+  }
+
+  await dbConnect();
+
+  for (const update of updates) {
+    const id = String(update?._id ?? "");
+    if (!/^[a-f\d]{24}$/i.test(id)) continue;
+
+    const existing: any = await Student.findById(id).lean();
+    if (!existing) continue;
+
+    const given = Array.isArray(update.referrals) ? update.referrals : [];
+    const referrals = (existing.referrals ?? []).map(
+      (referral: any, index: number) => {
+        const match =
+          given[index] ??
+          given.find((entry) => entry?.name === referral?.name);
+        return {
+          name: referral?.name,
+          isPresent: match ? Boolean(match.isPresent) : Boolean(referral?.isPresent),
+        };
+      }
+    );
+
+    await Student.findByIdAndUpdate(
+      id,
+      { isPresent: Boolean(update.isPresent), referrals },
+      { new: true, runValidators: true }
+    );
+    changed += 1;
+  }
+
+  return changed;
 }
 
 /**

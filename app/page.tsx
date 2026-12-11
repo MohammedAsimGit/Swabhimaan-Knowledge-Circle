@@ -3,6 +3,7 @@
 import Link from "next/link";
 import useSWR from "swr";
 import Skeleton from "@/components/Skeleton";
+import AttendanceSummary from "@/components/AttendanceSummary";
 import { fetcher } from "@/lib/fetcher";
 import {
   ArrowRight,
@@ -63,8 +64,16 @@ export default function WelcomePage() {
     { keepPreviousData: true }
   );
 
+  // Attendance marks live on each student record, so one list gives both counts.
+  const { data: studentsData } = useSWR<{
+    success: boolean;
+    data: { isPresent?: boolean; referrals?: { isPresent?: boolean }[] }[];
+  }>("/api/students", fetcher, { keepPreviousData: true });
+
   const event = data?.data?.[0] ?? null;
   const loaded = !isLoading;
+
+  const students = studentsData?.data ?? [];
 
   const title = event?.title ?? (loaded ? "No active event currently." : "Loading event…");
   const dateLabel = event ? formatDate(event.date) : "Date to be announced";
@@ -129,28 +138,67 @@ export default function WelcomePage() {
           </div>
         </section>
 
-        {/* EVENT FACTS — swipeable chips */}
-        <div className="no-scrollbar -mx-4 flex snap-x gap-2.5 overflow-x-auto px-4 pb-1">
-          {details.map((detail) => {
-            const Icon = detail.icon;
-            return (
-              <div
-                key={detail.label}
-                className="flex min-w-[132px] shrink-0 snap-start flex-col gap-2 rounded-[22px] border border-[#141428]/10 bg-white px-3.5 py-3"
-              >
-                <Icon size={15} className="text-[#0F766E]" />
-                <div>
-                  <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#141428]/35">
-                    {detail.label}
-                  </p>
-                  <p className="mt-0.5 text-[11.5px] font-semibold leading-tight text-[#141428]">
-                    {detail.value}
-                  </p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+        {/* EVENT DETAILS — bento cards. Text wraps, nothing is cut off. */}
+        <section className="grid grid-cols-2 gap-2.5">
+          <div className="col-span-2 flex items-center gap-3 rounded-[26px] bg-[#D8D2FA] p-4">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/70 text-[#5B4BA8]">
+              <Calendar size={18} />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-[#141428]/40">
+                Event date
+              </p>
+              <p className="mt-1 text-[15.5px] font-bold leading-tight tracking-[-0.01em] text-[#141428]">
+                {dateLabel}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-col justify-between gap-2.5 rounded-[24px] border border-[#141428]/[0.07] bg-white p-3.5">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#F59E0B]/15 text-[#B45309]">
+              <Clock size={16} />
+            </span>
+            <div>
+              <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#141428]/35">
+                Start time
+              </p>
+              <p className="mt-1 break-words text-[12.5px] font-bold leading-snug text-[#141428]">
+                {timeLabel}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-col justify-between gap-2.5 rounded-[24px] border border-[#141428]/[0.07] bg-white p-3.5">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#0F766E]/10 text-[#0F766E]">
+              <User size={16} />
+            </span>
+            <div>
+              <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#141428]/35">
+                Host
+              </p>
+              <p className="mt-1 break-words text-[12.5px] font-bold leading-snug text-[#141428]">
+                {hostLabel}
+              </p>
+            </div>
+          </div>
+
+          <div className="col-span-2 flex items-center gap-3 rounded-[24px] border border-[#141428]/[0.07] bg-white p-3.5">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#0284C7]/10 text-[#0284C7]">
+              <MapPin size={16} />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#141428]/35">
+                Venue
+              </p>
+              <p className="mt-1 break-words text-[12.5px] font-bold leading-snug text-[#141428]">
+                {venueLabel}
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* ATTENDANCE */}
+        <AttendanceSummary students={students} hasEvent={Boolean(event)} />
 
         {/* AGENDA */}
         <section className="flex flex-col gap-3">
@@ -318,6 +366,9 @@ export default function WelcomePage() {
             </ol>
           </div>
         </section>
+
+        {/* ATTENDANCE */}
+        <AttendanceSummary students={students} hasEvent={Boolean(event)} />
 
         {/* QUICK ACTION */}
         <section className="rounded-3xl border border-slate-100 bg-white p-6 text-center shadow-sm md:p-8">

@@ -4,6 +4,8 @@ export type StudentStatus = "100%" | "50/50";
 
 export interface IReferral {
   name: string;
+  /** Marked on the Attendance page on event day. */
+  isPresent: boolean;
 }
 
 export interface IStudent extends Document {
@@ -15,6 +17,8 @@ export interface IStudent extends Document {
   addedByLeader: string;
   /** Friends the main student brings. Names only — no phone numbers. */
   referrals: IReferral[];
+  /** Marked on the Attendance page on event day. */
+  isPresent: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -32,9 +36,11 @@ const StudentSchema = new Schema<IStudent>(
       default: "100%",
     },
     addedByLeader: { type: String, required: true, trim: true },
+    isPresent: { type: Boolean, default: false },
     referrals: [
       {
         name: { type: String, required: true, trim: true },
+        isPresent: { type: Boolean, default: false },
       },
     ],
   },

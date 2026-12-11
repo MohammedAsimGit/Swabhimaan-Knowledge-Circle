@@ -19,7 +19,9 @@ export interface Student {
   status: "100%" | "50/50";
   addedByLeader: string;
   /** Friends this student brings. Stored inside this record, not as new records. */
-  referrals?: { name: string }[];
+  referrals?: { name: string; isPresent?: boolean }[];
+  /** Marked on the Attendance page on event day. */
+  isPresent?: boolean;
   createdAt?: string;
 }
 
@@ -152,8 +154,15 @@ export default function StudentTable({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...editFormData,
+          // Keep each friend's attendance mark when the student is edited.
           referrals: editFormData.referrals
-            .map((name) => ({ name: name.trim() }))
+            .map((name) => ({
+              name: name.trim(),
+              isPresent:
+                (editingStudent.referrals ?? []).find(
+                  (r) => r.name === name.trim()
+                )?.isPresent ?? false,
+            }))
             .filter((r) => r.name.length > 0),
         }),
       });

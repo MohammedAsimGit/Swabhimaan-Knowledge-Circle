@@ -1,8 +1,17 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import Link from "next/link";
 import useSWR from "swr";
-import { CheckCircle2, Download, HelpCircle, Search, UserPlus, Users } from "lucide-react";
+import {
+  CheckCircle2,
+  ClipboardCheck,
+  Download,
+  HelpCircle,
+  Search,
+  UserPlus,
+  Users,
+} from "lucide-react";
 import AddStudentDrawer from "@/components/AddStudentDrawer";
 import Skeleton from "@/components/Skeleton";
 import StudentTable, { type Student } from "@/components/StudentTable";
@@ -122,13 +131,22 @@ export default function StudentsPage() {
               Every phone number can only be registered once.
             </p>
           </div>
-          <button
-            onClick={() => setIsDrawerOpen(true)}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#0F766E] px-5 py-3.5 text-[13px] font-semibold text-white shadow-[0_16px_30px_-18px_rgba(15,118,110,0.9)] transition-all active:scale-[0.99] md:w-auto md:rounded-xl md:py-3 md:text-sm md:shadow-md md:hover:-translate-y-px md:hover:bg-[#0d635c] md:active:translate-y-0"
-          >
-            <UserPlus size={18} />
-            Add Students
-          </button>
+          <div className="flex flex-col gap-2.5 sm:flex-row md:items-center md:gap-3">
+            <Link
+              href="/students/attendance"
+              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#F59E0B] px-5 py-3.5 text-[13px] font-semibold text-[#0F172A] shadow-[0_16px_30px_-18px_rgba(245,158,11,0.9)] transition-all active:scale-[0.99] md:w-auto md:rounded-xl md:py-3 md:text-sm md:shadow-md md:hover:-translate-y-px md:hover:bg-[#FBBF24] md:active:translate-y-0"
+            >
+              <ClipboardCheck size={18} />
+              Take Attendance
+            </Link>
+            <button
+              onClick={() => setIsDrawerOpen(true)}
+              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#0F766E] px-5 py-3.5 text-[13px] font-semibold text-white shadow-[0_16px_30px_-18px_rgba(15,118,110,0.9)] transition-all active:scale-[0.99] md:w-auto md:rounded-xl md:py-3 md:text-sm md:shadow-md md:hover:-translate-y-px md:hover:bg-[#0d635c] md:active:translate-y-0"
+            >
+              <UserPlus size={18} />
+              Add Students
+            </button>
+          </div>
         </div>
 
         {/* TOP STATS — compact pastel tiles on mobile, brand cards on desktop */}
